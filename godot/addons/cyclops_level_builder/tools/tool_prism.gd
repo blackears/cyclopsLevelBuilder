@@ -151,7 +151,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			if e.is_pressed():
 				
 				var origin:Vector3 = viewport_camera.project_ray_origin(e.position)
-				var dir:Vector3 = viewport_camera.project_ray_normal(e.position)				
+				var dir:Vector3 = viewport_camera.project_ray_normal(e.position)
 				
 				if tool_state == ToolState.READY:
 					base_points.clear()
@@ -161,7 +161,10 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 					if result && settings.block_alignment == BlockAlignment.Type.ALIGN_TO_SURFACE:
 						floor_normal = result.get_world_normal()
 
-						var p:Vector3 = builder.get_snapping_manager().snap_point(result.get_world_position(), SnappingQuery.new(viewport_camera))
+						#var p:Vector3 = builder.get_snapping_manager().snap_point(result.get_world_position(), SnappingQuery.new(viewport_camera))
+						var p:Vector3 = result.get_world_position()
+						if builder.get_snapping_manager().snap_enabled:
+							p = snap_point(p, p, p, viewport_camera)
 
 						base_points.append(p)
 						preview_point = p
@@ -181,7 +184,10 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 						
 						
 #						var p:Vector3 = MathUtil.snap_to_grid(start_pos, grid_step_size)
-						var p:Vector3 = builder.get_snapping_manager().snap_point(start_pos, SnappingQuery.new(viewport_camera))
+#						var p:Vector3 = builder.get_snapping_manager().snap_point(start_pos, SnappingQuery.new(viewport_camera))
+						var p:Vector3 = start_pos
+						if builder.get_snapping_manager().snap_enabled:
+							p = snap_point(p, start_pos, start_pos, viewport_camera)
 						base_points.append(p)
 						
 						return true
@@ -211,7 +217,10 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 						return true
 
 					var p_isect:Vector3 = MathUtil.intersect_plane(origin, dir, base_points[0], floor_normal)
-					var p:Vector3 = builder.get_snapping_manager().snap_point(p_isect, SnappingQuery.new(viewport_camera))
+					var p:Vector3 = p_isect
+					if builder.get_snapping_manager().snap_enabled:
+						p = snap_point(p_isect, p_isect, p_isect, viewport_camera)
+						#var p:Vector3 = builder.get_snapping_manager().snap_point(p_isect, SnappingQuery.new(viewport_camera))
 					base_points.append(p)
 
 					var bounding_points:PackedVector3Array = MathUtil.bounding_polygon_3d(base_points, floor_normal)
@@ -238,7 +247,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 		var e:InputEventMouseMotion = event
 
 		if (e.button_mask & MOUSE_BUTTON_MASK_MIDDLE):
-			return false		
+			return false
 
 		var origin:Vector3 = viewport_camera.project_ray_origin(e.position)
 		var dir:Vector3 = viewport_camera.project_ray_normal(e.position)
@@ -250,20 +259,25 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 
 		if tool_state == ToolState.BASE_POINTS:
 			var p_isect:Vector3 = MathUtil.intersect_plane(origin, dir, base_points[0], floor_normal)
-			preview_point = builder.get_snapping_manager().snap_point(p_isect, SnappingQuery.new(viewport_camera))
+			preview_point = p_isect
+			if builder.get_snapping_manager().snap_enabled:
+				#preview_point = builder.get_snapping_manager().snap_point(p_isect, SnappingQuery.new(viewport_camera))
+				preview_point = snap_point(preview_point, base_points[0], p_isect, viewport_camera)
 			
 
 		elif tool_state == ToolState.DRAG_HEIGHT:
 			block_drag_cur = MathUtil.closest_point_on_line(origin_local, dir_local, base_points[0], floor_normal)
 			
-			block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
+			if builder.get_snapping_manager().snap_enabled:
+#				block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
+				block_drag_cur = snap_point(block_drag_cur, base_points[0], block_drag_cur, viewport_camera)
 			
 			drag_offset = block_drag_cur - base_points[0]
 			var bounding_points:PackedVector3Array = MathUtil.bounding_polygon_3d(base_points, floor_normal)
 
 			return true
 
-	return super._gui_input(viewport_camera, event)		
+	return super._gui_input(viewport_camera, event)
 
 func create_block():
 	var blocks_root:Node = builder.get_block_add_parent()

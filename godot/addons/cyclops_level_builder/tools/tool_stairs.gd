@@ -80,7 +80,8 @@ func _get_tool_properties_editor()->Control:
 	ed.settings = settings
 	
 	return ed
-	
+
+
 func _draw_tool(viewport_camera:Camera3D):
 	var global_scene:CyclopsGlobalScene = builder.get_global_scene()
 	global_scene.clear_tool_mesh()
@@ -104,10 +105,9 @@ func _draw_tool(viewport_camera:Camera3D):
 				p01 = Vector3(drag_origin.x, base_drag_cur.y, drag_origin.z)
 				p10 = Vector3(base_drag_cur.x, drag_origin.y, drag_origin.z)
 
+#		var base_points:PackedVector3Array = snap_points([drag_origin, p01, base_drag_cur, p10], drag_origin, viewport_camera)
 		var base_points:PackedVector3Array = [drag_origin, p01, base_drag_cur, p10]
 		
-		#global_scene.draw_loop(base_points, true, global_scene.tool_material)
-		#global_scene.draw_points(base_points, global_scene.vertex_tool_material)
 		builder.viewport_3d_manager.draw_line_strip(base_points, global_scene.tool_material, true)
 		builder.viewport_3d_manager.draw_vertices(base_points, global_scene.vertex_tool_material)
 		
@@ -116,7 +116,7 @@ func _draw_tool(viewport_camera:Camera3D):
 		var u_normal:Vector3 = tan_bi[0]
 		var v_normal:Vector3 = tan_bi[1]
 
-		#Rotate ccw by 90 degree increments
+		# Rotate ccw by 90 degree increments
 		match settings.direction:
 			1:
 				var tmp:Vector3 = u_normal
@@ -142,8 +142,9 @@ func _draw_tool(viewport_camera:Camera3D):
 			v_span = -v_span
 		
 		#Stairs should ascend along v axis
-#		global_scene.draw_cube(drag_origin, base_drag_cur, block_drag_cur, global_scene.tool_material, global_scene.vertex_tool_material)
-		builder.viewport_3d_manager.draw_cube(drag_origin, base_drag_cur, block_drag_cur, global_scene.tool_material, global_scene.vertex_tool_material)
+
+		builder.viewport_3d_manager.draw_cube(drag_origin, base_drag_cur, block_drag_cur,
+			global_scene.tool_material, global_scene.vertex_tool_material)
 		
 		var height_offset = block_drag_cur - base_drag_cur
 		if height_offset.dot(floor_normal) < 0:
@@ -196,10 +197,13 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 						#print("init base point block")
 						floor_normal = result.get_world_normal()
 
-#						var p:Vector3 = MathUtil.snap_to_grid(result.get_world_position(), grid_step_size)
-						var p:Vector3 = builder.get_snapping_manager().snap_point(result.get_world_position(), SnappingQuery.new(viewport_camera))
-						drag_origin = p
-						base_drag_cur = p
+						#var drag_start_point:Vector3 = result.get_world_position()
+						#var offset:Vector3 = builder.get_snapping_manager().snap_point(drag_start_point, SnappingQuery.new(drag_start_point, viewport_camera))
+						drag_origin = result.get_world_position()
+						base_drag_cur = result.get_world_position()
+						if builder.get_snapping_manager().snap_enabled:
+							drag_origin = snap_point(drag_origin, drag_origin, drag_origin, viewport_camera)
+							base_drag_cur = drag_origin
 
 						return true
 						
@@ -215,11 +219,14 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 						floor_normal = hit_result[1]
 
 						#var p:Vector3 = MathUtil.snap_to_grid(start_pos, grid_step_size)
-						var p:Vector3 = builder.get_snapping_manager().snap_point(start_pos, SnappingQuery.new(viewport_camera))
-						drag_origin = p
-						base_drag_cur = p
+						#var p:Vector3 = builder.get_snapping_manager().snap_point(start_pos, SnappingQuery.new(viewport_camera))
+						drag_origin = start_pos
+						base_drag_cur = start_pos
+						if builder.get_snapping_manager().snap_enabled:
+							drag_origin = snap_point(start_pos, drag_origin, drag_origin, viewport_camera)
+							base_drag_cur = start_pos
 						
-						return true	
+						return true
 
 			else:
 				if tool_state == ToolState.DRAG_BASE:
@@ -293,28 +300,26 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 		var dir:Vector3 = viewport_camera.project_ray_normal(e.position)
 
 		var start_pos:Vector3 = origin + builder.block_create_distance * dir
-#		var w2l = blocks_root.global_transform.inverse()
-#		var origin_local:Vector3 = w2l * origin
-#		var dir_local:Vector3 = w2l.basis * dir
 
 		if tool_state == ToolState.DRAG_BASE:
 			var p_isect:Vector3 = MathUtil.intersect_plane(origin, dir, drag_origin, floor_normal)
-			#var p_snapped = to_local(p_isect, blocks_root.global_transform.inverse(), grid_step_size)
-#			var p_snapped:Vector3 = MathUtil.snap_to_grid(p_isect, grid_step_size)
-			var p_snapped:Vector3 = builder.get_snapping_manager().snap_point(p_isect, SnappingQuery.new(viewport_camera))
-			base_drag_cur = p_snapped
-
+			#var p_snapped:Vector3 = builder.get_snapping_manager().snap_point(p_isect, SnappingQuery.new(viewport_camera))
+			base_drag_cur = p_isect
+			if builder.get_snapping_manager().snap_enabled:
+				base_drag_cur = snap_point(base_drag_cur, drag_origin, base_drag_cur, viewport_camera)
+				
 			return true
 			
 		elif tool_state == ToolState.DRAG_HEIGHT:
 			block_drag_cur = MathUtil.closest_point_on_line(origin, dir, base_drag_cur, floor_normal)
 			
-			#block_drag_cur = to_local(block_drag_cur, blocks_root.global_transform.inverse(), grid_step_size)
-			block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
+			#block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
+			if builder.get_snapping_manager().snap_enabled:
+				base_drag_cur = snap_point(base_drag_cur, drag_origin, base_drag_cur, viewport_camera)
 			
 			return true
 				
-	return super._gui_input(viewport_camera, event)		
+	return super._gui_input(viewport_camera, event)
 
 func create_block():
 	var blocks_root:Node = builder.get_block_add_parent()

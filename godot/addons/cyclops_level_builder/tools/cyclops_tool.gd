@@ -70,6 +70,26 @@ func _can_handle_object(node:Node)->bool:
 func is_uv_tool():
 	return false
 
+func snap_angle_degrees(angle:float, drag_from_point:Vector3, drag_to_point:Vector3, viewport_camera:Camera3D = null, exclude_blocks:Array[NodePath] = [])->float:
+	var snapped_angle = builder.get_snapping_manager().snap_angle(angle, SnappingQuery.new(drag_from_point, drag_to_point, viewport_camera, exclude_blocks))
+	return snapped_angle
+
+func snap_point(point:Vector3, drag_from_point:Vector3, drag_to_point:Vector3, viewport_camera:Camera3D = null, exclude_blocks:Array[NodePath] = [])->Vector3:
+	var snap_query:SnappingQuery = SnappingQuery.new(drag_from_point, drag_to_point, viewport_camera, exclude_blocks)
+	var offset := builder.get_snapping_manager().snap_offset(point, snap_query)
+	return point + offset
+
+func snap_points(points:PackedVector3Array, drag_from_point:Vector3, drag_to_point:Vector3, viewport_camera:Camera3D = null, exclude_blocks:Array[NodePath] = [])->PackedVector3Array:
+	var result:PackedVector3Array
+	result.resize(points.size())
+	
+	var snap_query:SnappingQuery = SnappingQuery.new(drag_from_point, drag_to_point, viewport_camera, exclude_blocks)
+	for i in points.size():
+		var offset := builder.get_snapping_manager().snap_offset(points[i], snap_query)
+		result[i] = points[i] + offset
+	return result
+	
+
 func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 	#print("hotkey  check ", event)
 	
@@ -209,9 +229,12 @@ func calc_hit_point_empty_space(origin:Vector3, dir:Vector3, viewport_camera:Cam
 		#print("base_plane_origin ", base_plane_origin)
 		#print("hit_base ", hit_base)
 
-		var block_drag_p0:Vector3 = builder.get_snapping_manager().snap_point(hit_base, SnappingQuery.new(viewport_camera))
+		#var block_drag_p0:Vector3 = builder.get_snapping_manager().snap_point(hit_base, SnappingQuery.new(viewport_camera))
+		if builder.get_snapping_manager().snap_enabled:
+			snap_point(hit_base, Vector3.ZERO, Vector3.ZERO, viewport_camera)
 		
-		return [block_drag_p0, drag_floor_normal]
+#		return [block_drag_p0, drag_floor_normal]
+		return [hit_base, drag_floor_normal]
 
 func calc_active_block_orthogonal_height(plane_origin:Vector3, drag_floor_normal:Vector3)->float:
 	var active_block:CyclopsBlock = builder.get_active_block()

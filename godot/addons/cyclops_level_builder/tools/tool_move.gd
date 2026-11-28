@@ -169,8 +169,9 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 			var start_pos:Vector3 = part_res.pos_world
 
 			block_drag_p0 = start_pos
-			if builder.snapping_enabled:
-				block_drag_p0 = builder.get_snapping_manager().snap_point(start_pos, SnappingQuery.new(viewport_camera))
+			if builder.get_snapping_manager().snap_enabled:
+				#block_drag_p0 = builder.get_snapping_manager().snap_point(start_pos, SnappingQuery.new(viewport_camera))
+				block_drag_p0 = snap_point(block_drag_p0, block_drag_p0, block_drag_p0, viewport_camera)
 
 	#		print("res obj %s" % result.object.get_path())
 			var sel_blocks:Array[CyclopsBlock] = builder.get_selected_blocks()
@@ -201,8 +202,9 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 		var start_pos:Vector3 = result.get_world_position()
 
 		block_drag_p0 = start_pos
-		if builder.snapping_enabled:
-			block_drag_p0 = builder.get_snapping_manager().snap_point(start_pos, SnappingQuery.new(viewport_camera))
+		if builder.get_snapping_manager().snap_enabled:
+			block_drag_p0 = snap_point(block_drag_p0, block_drag_p0, block_drag_p0, viewport_camera)
+			#block_drag_p0 = builder.get_snapping_manager().snap_point(start_pos, SnappingQuery.new(viewport_camera))
 		
 		#print("block_drag_p0 %s" % block_drag_p0)
 
@@ -442,8 +444,9 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 					
 			#print("dragging move_constraint %s block_drag_cur %s" % [move_constraint, block_drag_cur])
 
-			if builder.snapping_enabled:
-				block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
+			if builder.get_snapping_manager().snap_enabled:
+				#block_drag_cur += builder.get_snapping_manager().snap_offset(block_drag_cur, SnappingQuery.new(block_drag_p0, viewport_camera))
+				block_drag_cur = snap_point(block_drag_cur, block_drag_p0, block_drag_cur, viewport_camera)
 			
 			cmd_xform_blocks.transform = Transform3D(Basis.IDENTITY, block_drag_cur - block_drag_p0)
 			#print("cmd_move_blocks.move_offset %s" % cmd_move_blocks.move_offset)

@@ -1,23 +1,22 @@
-[gd_scene load_steps=3 format=3 uid="uid://cbucsqmj5g1i1"]
+[gd_scene format=3 uid="uid://cbucsqmj5g1i1"]
 
 [ext_resource type="Script" uid="uid://c4us8invfnr73" path="res://addons/cyclops_level_builder/snapping/snapping_system_vertex_properties_editor.gd" id="1_tibga"]
 [ext_resource type="PackedScene" uid="uid://diibmlqy1mpqb" path="res://addons/cyclops_level_builder/gui/controls/numeric_line_edit.tscn" id="2_hl6or"]
 
-[node name="SnappingSystemVertexPropertiesEditor" type="PanelContainer"]
+[node name="SnappingSystemVertexPropertiesEditor" type="PanelContainer" unique_id=1193222638]
 offset_right = 319.0
 offset_bottom = 210.0
 script = ExtResource("1_tibga")
 
-[node name="GridContainer" type="GridContainer" parent="."]
+[node name="GridContainer" type="GridContainer" parent="." unique_id=180015762]
 layout_mode = 2
 columns = 2
 
-[node name="Label" type="Label" parent="GridContainer"]
+[node name="Label" type="Label" parent="GridContainer" unique_id=935728557]
 layout_mode = 2
-text = "Snap Radius
-"
+text = "Snap Radius"
 
-[node name="snap_radius" parent="GridContainer" instance=ExtResource("2_hl6or")]
+[node name="snap_radius" parent="GridContainer" unique_id=1422548486 instance=ExtResource("2_hl6or")]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3

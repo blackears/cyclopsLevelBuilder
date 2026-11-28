@@ -740,14 +740,14 @@ environment = SubResource("Environment_0ihtj")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=2088355026]
 transform = Transform3D(0.8695487, -0.35139588, 0.34699568, 0, 0.70263773, 0.7115478, -0.4938472, -0.6187254, 0.6109777, 0, 3.4377267, 0)
-light_color = Color(1, 0, 0, 1)
+light_color = Color(0, 0.62065846, 0.55283403, 1)
 light_energy = 0.5
 light_bake_mode = 1
 shadow_enabled = true
 
 [node name="DirectionalLight3D2" type="DirectionalLight3D" parent="." unique_id=598420876]
 transform = Transform3D(0.4746711, -0.60342634, -0.6407527, 0.87707025, 0.26330572, 0.40176865, -0.07372385, -0.75269306, 0.65423083, -3.3173232, 3.4377267, 0)
-light_color = Color(0.033452075, 0.64288384, 5.7756904e-07, 1)
+light_color = Color(0.96158844, 0, 0.43645877, 1)
 light_energy = 0.5
 light_bake_mode = 1
 shadow_enabled = true

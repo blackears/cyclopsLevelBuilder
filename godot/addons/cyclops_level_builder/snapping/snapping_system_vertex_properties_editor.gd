@@ -51,12 +51,12 @@ func update_ui_from_props():
 	
 	var settings = snap_tool.settings
 
-	%snap_radius.value = settings.snap_radius
+	%snap_radius.value = settings.snap_radius_pixels
 
 func _on_snap_radius_value_changed(value):
 	if !snap_tool:
 		return
 	
-	snap_tool.settings.snap_radius = value
+	snap_tool.settings.snap_radius_pixels = value
 	snap_tool.flush_cache()
 		

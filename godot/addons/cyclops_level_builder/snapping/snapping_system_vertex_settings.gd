@@ -21,17 +21,18 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
+## @deprecated: not used anymore
 @tool
 extends Resource
 class_name SnappingSystemVertexSettings
 
 #Snapping redous in viewport pixels
-@export var snap_radius:float = 6
+@export var snap_radius_pixels:float = 20
 
 func load_from_cache(cache:Dictionary):
-	snap_radius = cache.get("snap_radius", 6.0)
+	snap_radius_pixels = cache.get("snap_radius_pixels", 20)
 
 func save_to_cache()->Dictionary:
 	return {
-		"snap_radius": snap_radius
+		"snap_radius_pixels": snap_radius_pixels
 	}

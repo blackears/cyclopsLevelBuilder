@@ -38,7 +38,11 @@ func _activate(plugin:CyclopsLevelBuilder):
 func _deactivate():
 	pass
 
+## @deprecated: use _snap_offset() instead
 func _snap_point(point:Vector3, query:SnappingQuery)->Vector3:
+	return point
+
+func _snap_offset(point:Vector3, query:SnappingQuery)->Vector3:
 	return point
 
 func _snap_angle(angle:float, query:SnappingQuery)->float:

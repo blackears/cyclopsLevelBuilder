@@ -58,6 +58,8 @@ const SNAPPING_GRID_SUBDIVISIONS:String = "snapping/grid/subdivisions"
 const SNAPPING_GRID_POWER_OF_TWO_SCALE:String = "snapping/grid/power_of_two_scale"
 const SNAPPING_GRID_TRANSFORM:String = "snapping/grid/transform"
 const SNAPPING_GRID_ANGLE:String = "snapping/grid/angle"
+const SNAPPING_GRID_SNAP_TYPE:String = "snapping/grid/snap_type"
+
 
 @export_file("*.config") var settings_file:String = "cyclops_settings.config"
 var settings:CyclopsSettings = CyclopsSettings.new()

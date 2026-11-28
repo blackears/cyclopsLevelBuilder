@@ -580,7 +580,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 		var e:InputEventMouseMotion = event
 
 		if (e.button_mask & MOUSE_BUTTON_MASK_MIDDLE):
-			return false		
+			return false
 			
 		if tool_state == ToolState.READY:
 			if e.position.distance_squared_to(drag_mouse_start_pos) > MathUtil.square(builder.drag_start_radius):
@@ -621,9 +621,11 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 					#drag_to = MathUtil.intersect_plane(origin, dir, drag_handle_start_pos, viewport_camera.global_transform.basis.z)
 
 			
+			if builder.get_snapping_manager().snap_enabled:
+#				offset = builder.get_snapping_manager().snap_point(offset, SnappingQuery.new(viewport_camera))
+				drag_to = snap_point(drag_to, drag_handle_start_pos, drag_to, viewport_camera)
+
 			var offset = drag_to - drag_start_pos
-			if builder.snapping_enabled:
-				offset = builder.get_snapping_manager().snap_point(offset, SnappingQuery.new(viewport_camera))
 
 			#print("offset %s" % offset)
 			

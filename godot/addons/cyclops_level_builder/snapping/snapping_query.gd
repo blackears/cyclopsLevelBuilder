@@ -25,11 +25,14 @@
 extends Resource
 class_name SnappingQuery
 
-
+var starting_drag_point:Vector3
+var drag_to_point:Vector3
 var viewport_camera:Camera3D
 var exclude_blocks:Array[NodePath]
 
 
-func _init(viewport_camera:Camera3D = null, exclude_blocks:Array[NodePath] = []):
+func _init(starting_drag_point:Vector3 = Vector3.ZERO, drag_to_point:Vector3 = Vector3.ZERO, viewport_camera:Camera3D = null, exclude_blocks:Array[NodePath] = []):
+	self.starting_drag_point = starting_drag_point
+	self.drag_to_point = drag_to_point
 	self.viewport_camera = viewport_camera
 	self.exclude_blocks = exclude_blocks

@@ -29,6 +29,7 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="bn_snap" type="Button" parent="HBoxContainer" unique_id=235356233]
+unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "Snapping on/off"
 toggle_mode = true

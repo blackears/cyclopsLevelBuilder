@@ -51,6 +51,8 @@ func add_block(block_path:NodePath):
 
 
 func do_it():
+	var snap_sys_grid:SnappingSystemGrid = builder.config_scene.get_node(
+		"Views/View3D/Snapping/Snap Grid")
 
 	for i in blocks_to_move.size():
 		var block:CyclopsBlock = builder.get_node(blocks_to_move[i])
@@ -61,8 +63,8 @@ func do_it():
 		var points_new:PackedVector3Array
 		for v_idx in vol.vertices.size():
 			var v:ConvexVolume.VertexInfo = vol.vertices[v_idx]
-			var p_snap:Vector3 = builder.get_snapping_manager().snap_point(
-				block.global_transform * v.point, SnappingQuery.new(null, []))
+			var p_snap:Vector3 = snap_sys_grid.snap_point_to_grid(
+					block.global_transform * v.point)
 			points_new.append(p_snap)
 			
 		var new_vol:ConvexVolume = ConvexVolume.new()
@@ -79,6 +81,3 @@ func undo_it():
 		var block:CyclopsBlock = builder.get_node(blocks_to_move[i])
 		
 		block.mesh_vector_data = tracked_block_data[i].data
-
-
-

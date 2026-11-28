@@ -56,4 +56,3 @@ func _process(delta):
 
 func _on_item_selected(index):
 	option_selected.emit(index)
-

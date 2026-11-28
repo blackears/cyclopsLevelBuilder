@@ -634,9 +634,11 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 				#MoveConstraint.Type.PLANE_VIEWPORT:
 					#drag_to = MathUtil.intersect_plane(origin, dir, drag_handle_start_pos, viewport_camera.global_transform.basis.z)
 			
+			if builder.get_snapping_manager().snap_enabled:
+#				offset = builder.get_snapping_manager().snap_point(offset, SnappingQuery.new(viewport_camera))
+				drag_to = snap_point(drag_to, drag_handle_start_pos, drag_to, viewport_camera)
+
 			var offset:Vector3 = drag_to - drag_start_pos
-			if builder.snapping_enabled:
-				offset = builder.get_snapping_manager().snap_point(offset, SnappingQuery.new(viewport_camera))
 			
 			cmd_move_edge.move_offset = offset
 			cmd_move_edge.pre_do_it()

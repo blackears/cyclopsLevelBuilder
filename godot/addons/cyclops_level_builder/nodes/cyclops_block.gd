@@ -62,6 +62,8 @@ var control_mesh:ConvexVolume
 
 			control_mesh = ConvexVolume.new()
 			control_mesh.init_from_mesh_vector_data(mesh_vector_data)
+			
+			build_from_block()
 
 			dirty = true
 			mesh_changed.emit(self)
@@ -208,7 +210,7 @@ func build_from_block():
 	collision_shape.shape = null
 
 	if Engine.is_editor_hint():
-		if has_node("/root/CyclopsAutoload"):
+		if is_inside_tree() && has_node("/root/CyclopsAutoload"):
 			var global_scene = get_node("/root/CyclopsAutoload")
 			if global_scene && global_scene.builder:
 				display_mode = global_scene.builder.display_mode
@@ -219,6 +221,7 @@ func build_from_block():
 		#return
 	if !mesh_vector_data:
 		return
+	
 	
 #	print("got block data")
 	
@@ -231,17 +234,17 @@ func build_from_block():
 	var mesh:ArrayMesh
 
 	if Engine.is_editor_hint():
-		if has_node("/root/CyclopsAutoload"):
+		if is_inside_tree() && has_node("/root/CyclopsAutoload"):
 			var global_scene = get_node("/root/CyclopsAutoload")
 			mesh_wire.mesh = vol.create_mesh_wire(global_scene.outline_material)
 			#print ("added wireframe")
 
-			#print("rebuilding mesh")
-			if display_mode == DisplayMode.Type.MATERIAL:
-				mesh = vol.create_mesh(materials, default_material, false, lightmap_texel_size)
-			if display_mode == DisplayMode.Type.MESH:
-				mesh = vol.create_mesh(materials, default_material, true, lightmap_texel_size)
-				#print ("added faces")
+		#print("rebuilding mesh")
+		if display_mode == DisplayMode.Type.MATERIAL:
+			mesh = vol.create_mesh(materials, default_material, false, lightmap_texel_size)
+		if display_mode == DisplayMode.Type.MESH:
+			mesh = vol.create_mesh(materials, default_material, true, lightmap_texel_size)
+			#print ("added faces")
 	else:
 		mesh = vol.create_mesh(materials, default_material, false, lightmap_texel_size)
 	
@@ -258,7 +261,7 @@ func _process(delta):
 		build_from_block()
 
 	if Engine.is_editor_hint():
-		if has_node("/root/CyclopsAutoload"):
+		if is_inside_tree() && has_node("/root/CyclopsAutoload"):
 			var global_scene = get_node("/root/CyclopsAutoload")
 
 			if global_scene && global_scene.builder:
@@ -267,7 +270,7 @@ func _process(delta):
 					return
 
 func draw_unit_labels(viewport_camera:Camera3D, local_to_world:Transform3D):
-	if !has_node("/root/CyclopsAutoload"):
+	if !is_inside_tree() || !has_node("/root/CyclopsAutoload"):
 		return
 	
 	var global_scene:CyclopsGlobalScene = get_node("/root/CyclopsAutoload")

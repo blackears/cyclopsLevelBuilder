@@ -316,8 +316,10 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			var binorm:Vector3 = v0.cross(rot_axis)
 
 			var angle:float = atan2(v1.dot(binorm), v1.dot(v0))
-			var snapped_angle = builder.get_snapping_manager().snap_angle(rad_to_deg(angle), SnappingQuery.new(viewport_camera))
-			angle = deg_to_rad(snapped_angle)
+			if builder.get_snapping_manager().snap_enabled:
+				var snapped_angle = snap_angle_degrees(rad_to_deg(angle), block_drag_p0, block_drag_cur, viewport_camera)
+				#var snapped_angle = builder.get_snapping_manager().snap_angle(rad_to_deg(angle), SnappingQuery.new(viewport_camera))
+				angle = deg_to_rad(snapped_angle)
 
 			var xform:Transform3D = Transform3D.IDENTITY
 			xform = xform.translated_local(block_drag_origin)
@@ -326,9 +328,10 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			#var rot_basis:Basis
 			#rot_basis = rot_basis.rotated(rot_axis, angle)
 			
-			
 
-			block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
+			if builder.get_snapping_manager().snap_enabled:
+				block_drag_cur = snap_point(block_drag_cur, block_drag_origin, block_drag_cur, viewport_camera)
+				#block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
 			
 			cmd_transform_blocks.transform = xform
 			#print("cmd_move_blocks.move_offset %s" % cmd_move_blocks.move_offset)

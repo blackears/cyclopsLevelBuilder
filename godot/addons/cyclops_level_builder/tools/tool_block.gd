@@ -99,8 +99,11 @@ func start_block_drag(viewport_camera:Camera3D, event:InputEvent):
 
 		#var grid_step_size:float = pow(2, builder.get_global_scene().grid_size)
 		#block_drag_p0 = MathUtil.snap_to_grid(start_pos, grid_step_size)
-
-		block_drag_p0 = builder.get_snapping_manager().snap_point(start_pos, SnappingQuery.new(viewport_camera))
+		
+		block_drag_p0 = start_pos
+		if builder.get_snapping_manager().snap_enabled:
+			#block_drag_p0 = builder.get_snapping_manager().snap_point(start_pos, SnappingQuery.new(viewport_camera))
+			block_drag_p0 = snap_point(start_pos, start_pos, start_pos, viewport_camera)
 
 		
 		if e.ctrl_pressed:
@@ -314,8 +317,9 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			block_drag_cur = MathUtil.intersect_plane(origin, dir, block_drag_p0, drag_floor_normal)
 			
 			#print("block_drag_cur %s" % block_drag_cur)
-
-			block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
+			if builder.get_snapping_manager().snap_enabled:
+#				block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
+				block_drag_cur = snap_point(block_drag_cur, block_drag_p0, block_drag_cur, viewport_camera)
 
 			#print("block_drag_cur snapped %s" % block_drag_cur)
 			
@@ -339,15 +343,19 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 		elif tool_state == ToolState.BLOCK_HEIGHT:
 			block_drag_cur = MathUtil.closest_point_on_line(origin, dir, block_drag_p1, drag_floor_normal)
 			
-			block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
+			if builder.get_snapping_manager().snap_enabled:
+#				block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
+				block_drag_cur = snap_point(block_drag_cur, block_drag_p1, block_drag_cur, viewport_camera)
 
 			return true
 
-		elif tool_state == ToolState.MOVE_FACE:			
+		elif tool_state == ToolState.MOVE_FACE:
 			var drag_to:Vector3 = MathUtil.closest_point_on_line(origin, dir, move_face_origin, cmd_move_face.move_dir_normal)
 			#print("move_face_origin %s norm %s" % [move_face_origin, cmd_move_face.move_dir_normal])
 
-			drag_to = builder.get_snapping_manager().snap_point(drag_to, SnappingQuery.new(viewport_camera))
+			if builder.get_snapping_manager().snap_enabled:
+#				drag_to = builder.get_snapping_manager().snap_point(drag_to, SnappingQuery.new(viewport_camera))
+				drag_to = snap_point(drag_to, move_face_origin, drag_to, viewport_camera)
 			
 			#print("move_face drag_to %s" % [drag_to])
 			cmd_move_face.move_amount = (drag_to - move_face_origin).dot(cmd_move_face.move_dir_normal)

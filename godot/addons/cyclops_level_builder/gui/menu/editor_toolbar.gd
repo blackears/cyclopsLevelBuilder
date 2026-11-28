@@ -26,6 +26,7 @@ extends PanelContainer
 class_name EditorToolbar
 
 @onready var menu_bar:MenuBar = %MenuBar
+@onready var bn_snap:Button = %bn_snap
 
 var editor_plugin:CyclopsLevelBuilder:
 	set(value):
@@ -63,6 +64,9 @@ func on_keymap_updated():
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
+	
+	bn_snap.button_pressed = editor_plugin.get_snapping_manager().snap_enabled
+#	bn_snap.button_pressed = editor_plugin.snapping_enabled
 
 	update_grid()
 	
@@ -193,5 +197,6 @@ func _on_snap_options_item_selected(index:int):
 
 
 func _on_bn_snap_toggled(toggled_on):
-	editor_plugin.snapping_enabled = toggled_on
+	editor_plugin.get_snapping_manager().snap_enabled = toggled_on
+	#editor_plugin.snapping_enabled = toggled_on
 	pass # Replace with function body.

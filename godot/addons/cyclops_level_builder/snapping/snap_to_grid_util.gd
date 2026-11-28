@@ -27,6 +27,7 @@ class_name SnapToGridUtil
 
 #const feet_per_meter:float = 3.28084
 
+#@export var grid_snap_type:SnappingSystemGrid.GridSnapType
 @export var unit_size:float = 1
 
 @export var use_subdivisions:bool = false

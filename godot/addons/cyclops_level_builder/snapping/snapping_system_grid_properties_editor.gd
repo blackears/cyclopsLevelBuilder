@@ -25,6 +25,8 @@
 extends PanelContainer
 class_name SnappingSystemGridPropertiesEditor
 
+@onready var option_grid_snap_type:OptionButton = %option_grid_snap_type
+
 const meters_per_yard:float = 0.9144
 const meters_per_feet:float = 0.3048
 
@@ -43,18 +45,25 @@ var tool:SnappingSystemGrid:
 		update_ui_from_props()
 
 func update_ui_from_props():
+	if !is_node_ready():
+		return
+		
 	#print("setting SnappingSystemGridPropertiesEditor props")
 	
 	if !tool:
 		return
 	
-	var properties:SnapToGridUtil = tool.snap_to_grid_util
-	%spin_power_of_two.value = properties.power_of_two_scale
-	%ed_unit_size.value = properties.unit_size
-	%check_use_subdiv.button_pressed = properties.use_subdivisions
-	%spin_subdiv.value = properties.grid_subdivisions
+	#var properties:SnapToGridUtil = tool.snap_to_grid_util
+	#option_grid_snap_type.selected = properties.grid_snap_type
+	#%spin_power_of_two.value = properties.power_of_two_scale
+	#%ed_unit_size.value = properties.unit_size
+	#%check_use_subdiv.button_pressed = properties.use_subdivisions
+	#%spin_subdiv.value = properties.grid_subdivisions
 	
-	var parts:Dictionary = MathUtil.decompose_matrix_3d(properties.grid_transform)
+	option_grid_snap_type.selected = tool.grid_snap_type as int
+	
+#	var parts:Dictionary = MathUtil.decompose_matrix_3d(properties.grid_transform)
+	var parts:Dictionary = MathUtil.decompose_matrix_3d(tool.grid_transform)
 	
 	%xform_translate.value = parts.translate
 	%xform_rotate.value = parts.rotate
@@ -63,6 +72,7 @@ func update_ui_from_props():
 	
 # Called when the node enters the scene tree for the first time.
 func _ready():
+	update_ui_from_props()
 	pass # Replace with function body.
 
 
@@ -137,7 +147,8 @@ func set_grid_transform_from_ui():
 		EULER_ORDER_YXZ,
 		%xform_shear.value,
 		%xform_scale.value)
-	tool.snap_to_grid_util.grid_transform = xform
+#	tool.snap_to_grid_util.grid_transform = xform
+	tool.grid_transform = xform
 	tool.flush_cache()
 	
 	global_scene.save_settings()
@@ -206,3 +217,11 @@ func _on_popup_transform_presets_index_pressed(index):
 
 	global_scene.save_settings()
 	update_ui_from_props()
+
+
+func _on_option_grid_snap_type_item_selected(index: int) -> void:
+	#tool.snap_to_grid_util.option_grid_snap_type = index
+	tool.grid_snap_type = index as SnappingSystemGrid.GridSnapType
+	tool.flush_cache()
+	global_scene.settings.set_property(CyclopsGlobalScene.SNAPPING_GRID_SNAP_TYPE, index)
+	global_scene.save_settings()
