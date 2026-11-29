@@ -201,7 +201,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 						#var offset:Vector3 = builder.get_snapping_manager().snap_point(drag_start_point, SnappingQuery.new(drag_start_point, viewport_camera))
 						drag_origin = result.get_world_position()
 						base_drag_cur = result.get_world_position()
-						if builder.get_snapping_manager().snap_enabled:
+						if builder.snapping_enabled:
 							drag_origin = snap_point(drag_origin, drag_origin, drag_origin, viewport_camera)
 							base_drag_cur = drag_origin
 
@@ -222,7 +222,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 						#var p:Vector3 = builder.get_snapping_manager().snap_point(start_pos, SnappingQuery.new(viewport_camera))
 						drag_origin = start_pos
 						base_drag_cur = start_pos
-						if builder.get_snapping_manager().snap_enabled:
+						if builder.snapping_enabled:
 							drag_origin = snap_point(start_pos, drag_origin, drag_origin, viewport_camera)
 							base_drag_cur = start_pos
 						
@@ -305,7 +305,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			var p_isect:Vector3 = MathUtil.intersect_plane(origin, dir, drag_origin, floor_normal)
 			#var p_snapped:Vector3 = builder.get_snapping_manager().snap_point(p_isect, SnappingQuery.new(viewport_camera))
 			base_drag_cur = p_isect
-			if builder.get_snapping_manager().snap_enabled:
+			if builder.snapping_enabled:
 				base_drag_cur = snap_point(base_drag_cur, drag_origin, base_drag_cur, viewport_camera)
 				
 			return true
@@ -314,7 +314,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			block_drag_cur = MathUtil.closest_point_on_line(origin, dir, base_drag_cur, floor_normal)
 			
 			#block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
-			if builder.get_snapping_manager().snap_enabled:
+			if builder.snapping_enabled:
 				base_drag_cur = snap_point(base_drag_cur, drag_origin, base_drag_cur, viewport_camera)
 			
 			return true

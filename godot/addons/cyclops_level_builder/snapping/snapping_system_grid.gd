@@ -108,7 +108,7 @@ func _snap_point_to_grid(point:Vector3)->Vector3:
 ## Snap point to grid.  Point is in world space.
 func _snap_point(point:Vector3, query:SnappingQuery)->Vector3:
 	var offset:Vector3 = _snap_offset(point, query)
-	return point + offset
+	return offset + query.starting_drag_point
 	
 	#var target_point = snap_to_grid_util.snap_point(point)
 	#return target_point
@@ -117,10 +117,13 @@ func _snap_point(point:Vector3, query:SnappingQuery)->Vector3:
 func _snap_offset(point:Vector3, query:SnappingQuery)->Vector3:
 	match grid_snap_type:
 		GridSnapType.SNAP_TO_GRID:
+			print("snapping to grid ", grid_transform)
 			var clip_space:Vector3 = grid_transform.affine_inverse() * point
 			var clip_space_clipped:Vector3 = (clip_space + Vector3.ONE * .5).floor()
 			var clipped_position:Vector3 = grid_transform * clip_space_clipped
-			return clipped_position - query.starting_drag_point
+			var result = clipped_position - query.starting_drag_point
+			#print("clip_space %s %s %s %s" % [str(clip_space), str(clip_space_clipped), str(clipped_position), str(result)])
+			return result
 		
 		GridSnapType.SNAP_INCREMENT:
 			var offset = query.drag_to_point - query.starting_drag_point

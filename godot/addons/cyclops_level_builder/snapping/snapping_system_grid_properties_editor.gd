@@ -220,8 +220,9 @@ func _on_popup_transform_presets_index_pressed(index):
 
 
 func _on_option_grid_snap_type_item_selected(index: int) -> void:
-	#tool.snap_to_grid_util.option_grid_snap_type = index
+	#print("_on_option_grid_snap_type_item_selected ", index)
+	
 	tool.grid_snap_type = index as SnappingSystemGrid.GridSnapType
 	tool.flush_cache()
-	global_scene.settings.set_property(CyclopsGlobalScene.SNAPPING_GRID_SNAP_TYPE, index)
-	global_scene.save_settings()
+	#global_scene.settings.set_property(CyclopsGlobalScene.SNAPPING_GRID_SNAP_TYPE, index)
+	#global_scene.save_settings()

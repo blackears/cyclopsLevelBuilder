@@ -71,15 +71,24 @@ func is_uv_tool():
 	return false
 
 func snap_angle_degrees(angle:float, drag_from_point:Vector3, drag_to_point:Vector3, viewport_camera:Camera3D = null, exclude_blocks:Array[NodePath] = [])->float:
+	if !builder.snapping_enabled:
+		return angle
+	
 	var snapped_angle = builder.get_snapping_manager().snap_angle(angle, SnappingQuery.new(drag_from_point, drag_to_point, viewport_camera, exclude_blocks))
 	return snapped_angle
 
 func snap_point(point:Vector3, drag_from_point:Vector3, drag_to_point:Vector3, viewport_camera:Camera3D = null, exclude_blocks:Array[NodePath] = [])->Vector3:
+	if !builder.snapping_enabled:
+		return point
+	
 	var snap_query:SnappingQuery = SnappingQuery.new(drag_from_point, drag_to_point, viewport_camera, exclude_blocks)
 	var offset := builder.get_snapping_manager().snap_offset(point, snap_query)
 	return point + offset
 
 func snap_points(points:PackedVector3Array, drag_from_point:Vector3, drag_to_point:Vector3, viewport_camera:Camera3D = null, exclude_blocks:Array[NodePath] = [])->PackedVector3Array:
+	if !builder.snapping_enabled:
+		return points
+	
 	var result:PackedVector3Array
 	result.resize(points.size())
 	
@@ -230,7 +239,7 @@ func calc_hit_point_empty_space(origin:Vector3, dir:Vector3, viewport_camera:Cam
 		#print("hit_base ", hit_base)
 
 		#var block_drag_p0:Vector3 = builder.get_snapping_manager().snap_point(hit_base, SnappingQuery.new(viewport_camera))
-		if builder.get_snapping_manager().snap_enabled:
+		if builder.snapping_enabled:
 			snap_point(hit_base, Vector3.ZERO, Vector3.ZERO, viewport_camera)
 		
 #		return [block_drag_p0, drag_floor_normal]

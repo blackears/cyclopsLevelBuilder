@@ -87,6 +87,7 @@ func start_block_drag(viewport_camera:Camera3D, event:InputEvent):
 	var dir:Vector3 = viewport_camera.project_ray_normal(e.position)
 
 	#print("origin %s  dir %s" % [origin, dir])
+	#print("is snap enabled: ", builder.snapping_enabled)
 
 	var result:IntersectResults = builder.intersect_ray_closest(origin, dir)
 	#print("result %s" % result)
@@ -101,9 +102,9 @@ func start_block_drag(viewport_camera:Camera3D, event:InputEvent):
 		#block_drag_p0 = MathUtil.snap_to_grid(start_pos, grid_step_size)
 		
 		block_drag_p0 = start_pos
-		if builder.get_snapping_manager().snap_enabled:
+		if builder.snapping_enabled:
 			#block_drag_p0 = builder.get_snapping_manager().snap_point(start_pos, SnappingQuery.new(viewport_camera))
-			block_drag_p0 = snap_point(start_pos, start_pos, start_pos, viewport_camera)
+			block_drag_p0 = snap_point(block_drag_p0, block_drag_p0, block_drag_p0, viewport_camera)
 
 		
 		if e.ctrl_pressed:
@@ -134,6 +135,9 @@ func start_block_drag(viewport_camera:Camera3D, event:InputEvent):
 		var hit_result = calc_hit_point_empty_space(origin, dir, viewport_camera, draw_plane_point, draw_plane_normal)
 		block_drag_p0 = hit_result[0]
 		drag_floor_normal = hit_result[1]
+		
+		if builder.snapping_enabled:
+			block_drag_p0 = snap_point(block_drag_p0, block_drag_p0, block_drag_p0, viewport_camera)
 		
 		tool_state = ToolState.BLOCK_BASE
 
@@ -317,9 +321,11 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			block_drag_cur = MathUtil.intersect_plane(origin, dir, block_drag_p0, drag_floor_normal)
 			
 			#print("block_drag_cur %s" % block_drag_cur)
-			if builder.get_snapping_manager().snap_enabled:
+			if builder.snapping_enabled:
 #				block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
+				print("<1> block_drag_p0 ", block_drag_p0, " block_drag_cur ", block_drag_cur)
 				block_drag_cur = snap_point(block_drag_cur, block_drag_p0, block_drag_cur, viewport_camera)
+				print("--snapped ", block_drag_cur)
 
 			#print("block_drag_cur snapped %s" % block_drag_cur)
 			
@@ -343,7 +349,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 		elif tool_state == ToolState.BLOCK_HEIGHT:
 			block_drag_cur = MathUtil.closest_point_on_line(origin, dir, block_drag_p1, drag_floor_normal)
 			
-			if builder.get_snapping_manager().snap_enabled:
+			if builder.snapping_enabled:
 #				block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
 				block_drag_cur = snap_point(block_drag_cur, block_drag_p1, block_drag_cur, viewport_camera)
 
@@ -353,7 +359,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			var drag_to:Vector3 = MathUtil.closest_point_on_line(origin, dir, move_face_origin, cmd_move_face.move_dir_normal)
 			#print("move_face_origin %s norm %s" % [move_face_origin, cmd_move_face.move_dir_normal])
 
-			if builder.get_snapping_manager().snap_enabled:
+			if builder.snapping_enabled:
 #				drag_to = builder.get_snapping_manager().snap_point(drag_to, SnappingQuery.new(viewport_camera))
 				drag_to = snap_point(drag_to, move_face_origin, drag_to, viewport_camera)
 			

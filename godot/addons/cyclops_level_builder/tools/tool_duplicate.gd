@@ -96,7 +96,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			else:
 				drag_to = MathUtil.intersect_plane(origin, dir, drag_start_point, Vector3.UP)
 
-			if builder.get_snapping_manager().snap_enabled:
+			if builder.snapping_enabled:
 #				offset = builder.get_snapping_manager().snap_point(offset, SnappingQuery.new(viewport_camera))
 				drag_to = snap_point(drag_to, drag_start_point, drag_to, viewport_camera)
 			

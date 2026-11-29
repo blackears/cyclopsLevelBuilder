@@ -615,7 +615,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			
 			
 			#print("send snap bock-2- ", drag_home_block)
-			if builder.get_snapping_manager().snap_enabled:
+			if builder.snapping_enabled:
 				drag_to = snap_point(drag_to, drag_handle_start_pos, drag_to, viewport_camera, [drag_home_block])
 				#drag_to = builder.get_snapping_manager().snap_point(drag_to, SnappingQuery.new(viewport_camera, [drag_home_block]))
 			#print("drag_to snapped ", drag_to)
@@ -639,7 +639,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 				drag_to = MathUtil.intersect_plane(origin, dir, drag_handle_start_pos, Vector3.UP)
 
 			#print("send snap bock ", drag_home_block)
-			if builder.get_snapping_manager().snap_enabled:
+			if builder.snapping_enabled:
 				drag_to = snap_point(drag_to, drag_handle_start_pos, drag_to, viewport_camera, [drag_home_block])
 #				drag_to = builder.get_snapping_manager().snap_point(drag_to, SnappingQuery.new(viewport_camera, [drag_home_block]))
 

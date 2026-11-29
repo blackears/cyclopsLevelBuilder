@@ -169,7 +169,7 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 			var start_pos:Vector3 = part_res.pos_world
 
 			block_drag_p0 = start_pos
-			if builder.get_snapping_manager().snap_enabled:
+			if builder.snapping_enabled:
 				#block_drag_p0 = builder.get_snapping_manager().snap_point(start_pos, SnappingQuery.new(viewport_camera))
 				block_drag_p0 = snap_point(block_drag_p0, block_drag_p0, block_drag_p0, viewport_camera)
 
@@ -202,7 +202,7 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 		var start_pos:Vector3 = result.get_world_position()
 
 		block_drag_p0 = start_pos
-		if builder.get_snapping_manager().snap_enabled:
+		if builder.snapping_enabled:
 			block_drag_p0 = snap_point(block_drag_p0, block_drag_p0, block_drag_p0, viewport_camera)
 			#block_drag_p0 = builder.get_snapping_manager().snap_point(start_pos, SnappingQuery.new(viewport_camera))
 		
@@ -444,7 +444,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 					
 			#print("dragging move_constraint %s block_drag_cur %s" % [move_constraint, block_drag_cur])
 
-			if builder.get_snapping_manager().snap_enabled:
+			if builder.snapping_enabled:
 				#block_drag_cur += builder.get_snapping_manager().snap_offset(block_drag_cur, SnappingQuery.new(block_drag_p0, viewport_camera))
 				block_drag_cur = snap_point(block_drag_cur, block_drag_p0, block_drag_cur, viewport_camera)
 			

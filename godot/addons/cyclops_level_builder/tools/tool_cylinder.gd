@@ -159,7 +159,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 
 #						var p:Vector3 = to_local(result.position, blocks_root.global_transform.inverse(), grid_step_size)
 						var p:Vector3 = result.get_world_position()
-						if builder.get_snapping_manager().snap_enabled:
+						if builder.snapping_enabled:
 #							var p:Vector3 = builder.get_snapping_manager().snap_point(result.get_world_position(), SnappingQuery.new(viewport_camera))
 							p = snap_point(p, p, p, viewport_camera)
 						base_center = p
@@ -178,7 +178,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 						floor_normal = hit_result[1]
 
 						var p:Vector3 = start_pos
-						if builder.get_snapping_manager().snap_enabled:
+						if builder.snapping_enabled:
 #							var p:Vector3 = builder.get_snapping_manager().snap_point(start_pos, SnappingQuery.new(viewport_camera))
 							p = snap_point(p, p, p, viewport_camera)
 						base_center = p
@@ -271,7 +271,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 
 		if tool_state == ToolState.FIRST_RING:
 			var p_isect:Vector3 = MathUtil.intersect_plane(origin, dir, base_center, floor_normal)
-			if builder.get_snapping_manager().snap_enabled:
+			if builder.snapping_enabled:
 				#var p_snapped:Vector3 = builder.get_snapping_manager().snap_point(p_isect, SnappingQuery.new(viewport_camera))
 				p_isect = snap_point(p_isect, base_center, p_isect, viewport_camera)
 			first_ring_radius = (p_isect - base_center).length()
@@ -280,7 +280,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			
 		elif tool_state == ToolState.SECOND_RING:
 			var p_isect:Vector3 = MathUtil.intersect_plane(origin, dir, base_center, floor_normal)
-			if builder.get_snapping_manager().snap_enabled:
+			if builder.snapping_enabled:
 #				var p_snapped:Vector3 = builder.get_snapping_manager().snap_point(p_isect, SnappingQuery.new(viewport_camera))
 				p_isect = snap_point(p_isect, base_center, p_isect, viewport_camera)
 			second_ring_radius = (p_isect - base_center).length()
@@ -290,7 +290,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 		elif tool_state == ToolState.DRAG_HEIGHT:
 			block_drag_cur = MathUtil.closest_point_on_line(origin, dir, base_center, floor_normal)
 			
-			if builder.get_snapping_manager().snap_enabled:
+			if builder.snapping_enabled:
 #				block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
 				block_drag_cur = snap_point(block_drag_cur, base_center, block_drag_cur, viewport_camera)
 

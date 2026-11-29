@@ -25,24 +25,24 @@
 extends RefCounted
 class_name SnappingManager
 
-var snap_enabled:bool
+#var snap_enabled:bool
 var snap_tool:CyclopsSnappingSystem
 
 ## @deprecated: use snap_offset() instead
 func snap_point(point:Vector3, query:SnappingQuery)->Vector3:
-	if !snap_enabled || !snap_tool:
+	if !snap_tool:
 		return point
 	
 	return snap_tool._snap_point(point, query)
 	
 func snap_offset(point:Vector3, query:SnappingQuery)->Vector3:
-	if !snap_enabled || !snap_tool:
+	if !snap_tool:
 		return point
 	
 	return snap_tool._snap_offset(point, query)
 
 func snap_angle(angle:float, query:SnappingQuery)->float:
-	if !snap_enabled || !snap_tool:
+	if !snap_tool:
 		return angle
 	
 	return snap_tool._snap_angle(angle, query)

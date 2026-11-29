@@ -65,7 +65,7 @@ func on_keymap_updated():
 func _ready():
 	EditorInterface.get_selection().selection_changed.connect(_on_selection_changed)
 	
-	bn_snap.button_pressed = editor_plugin.get_snapping_manager().snap_enabled
+#	bn_snap.button_pressed = editor_plugin.get_snapping_manager().snap_enabled
 #	bn_snap.button_pressed = editor_plugin.snapping_enabled
 
 	update_grid()
@@ -103,6 +103,12 @@ func build_menu():
 	
 
 func build_ui():
+	if !is_node_ready():
+		return
+
+	if editor_plugin:
+		bn_snap.button_pressed = editor_plugin.snapping_enabled
+	
 	build_menu()
 	
 	#Tools
@@ -197,6 +203,9 @@ func _on_snap_options_item_selected(index:int):
 
 
 func _on_bn_snap_toggled(toggled_on):
-	editor_plugin.get_snapping_manager().snap_enabled = toggled_on
-	#editor_plugin.snapping_enabled = toggled_on
+	if editor_plugin:
+		print("setting sanp to: ", toggled_on)
+		editor_plugin.snapping_enabled = toggled_on
+		print("snap echo : ", editor_plugin.snapping_enabled)
+	
 	pass # Replace with function body.
