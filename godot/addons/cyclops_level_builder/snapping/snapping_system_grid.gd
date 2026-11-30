@@ -26,6 +26,7 @@ extends CyclopsSnappingSystem
 class_name SnappingSystemGrid
 
 enum GridSnapType { SNAP_TO_GRID, SNAP_INCREMENT }
+#enum AngleSnapType { SNAP_TO_ANGLE, SNAP_INCREMENT }
 
 @export var unit_size:float = 1
 
@@ -41,7 +42,8 @@ enum GridSnapType { SNAP_TO_GRID, SNAP_INCREMENT }
 		grid_transform = value
 #		grid_transform_inv = grid_transform.affine_inverse()
 
-@export var angle_size_degrees:float = 90
+@export var angle_increment_degrees:float = 5
+#@export var angle_snap_type:AngleSnapType = AngleSnapType.SNAP_TO_ANGLE
 
 const SNAPPING_TOOL_ID:String = "grid"
 #var snap_to_grid_util:SnapToGridUtil = SnapToGridUtil.new()
@@ -172,9 +174,8 @@ func _snap_drag_to(drag_start_pos:Vector3, drag_to_pos:Vector3, query:SnappingQu
 	
 	
 func _snap_angle_degrees(angle:float, query:SnappingQuery)->float:
-	#var snap_angle:float = plugin.get_global_scene().settings.get_property(CyclopsGlobalScene.SNAPPING_GRID_ANGLE)
-	return floor(angle / angle_size_degrees) * angle_size_degrees
-
+	return floor(angle / angle_increment_degrees) * angle_increment_degrees
+	
 
 func _get_properties_editor()->Control:
 	var ed:SnappingSystemGridPropertiesEditor = preload("res://addons/cyclops_level_builder/snapping/snapping_system_grid_properties_editor.tscn").instantiate()

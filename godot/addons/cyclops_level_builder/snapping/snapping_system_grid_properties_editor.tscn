@@ -143,6 +143,37 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 
+[node name="HBoxContainer5" type="HBoxContainer" parent="VBoxContainer" unique_id=431335175]
+visible = false
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer5" unique_id=537068812]
+layout_mode = 2
+text = "Angle Snap Type:"
+
+[node name="option_angle_snap_type" type="OptionButton" parent="VBoxContainer/HBoxContainer5" unique_id=543143307]
+unique_name_in_owner = true
+layout_mode = 2
+selected = 0
+item_count = 2
+popup/item_0/text = "Snap to Angle"
+popup/item_0/id = 0
+popup/item_1/text = "Increment"
+popup/item_1/id = 1
+
+[node name="HBoxContainer6" type="HBoxContainer" parent="VBoxContainer" unique_id=2105308669]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="VBoxContainer/HBoxContainer6" unique_id=70832834]
+layout_mode = 2
+text = "Angle Increment:"
+
+[node name="spin_angle_increment" type="SpinBox" parent="VBoxContainer/HBoxContainer6" unique_id=1144906584]
+unique_name_in_owner = true
+layout_mode = 2
+allow_greater = true
+allow_lesser = true
+
 [node name="popup_presets" type="PopupMenu" parent="." unique_id=2083101613]
 unique_name_in_owner = true
 item_count = 3
@@ -172,5 +203,6 @@ item_1/id = 1
 [connection signal="value_changed" from="VBoxContainer/vbox_transform/GridContainer/xform_rotate" to="." method="_on_xform_rotate_value_changed"]
 [connection signal="value_changed" from="VBoxContainer/vbox_transform/GridContainer/xform_scale" to="." method="_on_xform_scale_value_changed"]
 [connection signal="value_changed" from="VBoxContainer/vbox_transform/GridContainer/xform_shear" to="." method="_on_xform_shear_value_changed"]
+[connection signal="value_changed" from="VBoxContainer/HBoxContainer6/spin_angle_increment" to="." method="_on_spin_angle_step_size_value_changed"]
 [connection signal="index_pressed" from="popup_presets" to="." method="_on_popup_presets_index_pressed"]
 [connection signal="index_pressed" from="popup_transform_presets" to="." method="_on_popup_transform_presets_index_pressed"]

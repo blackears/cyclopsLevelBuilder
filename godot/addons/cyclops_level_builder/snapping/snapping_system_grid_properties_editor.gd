@@ -26,6 +26,8 @@ extends PanelContainer
 class_name SnappingSystemGridPropertiesEditor
 
 @onready var option_grid_snap_type:OptionButton = %option_grid_snap_type
+@onready var spin_angle_increment:SpinBox = %spin_angle_increment
+#@onready var option_angle_snap_type:OptionButton = %option_angle_snap_type
 
 const meters_per_yard:float = 0.9144
 const meters_per_feet:float = 0.3048
@@ -59,6 +61,8 @@ func update_ui_from_props():
 	#%ed_unit_size.value = properties.unit_size
 	#%check_use_subdiv.button_pressed = properties.use_subdivisions
 	#%spin_subdiv.value = properties.grid_subdivisions
+	spin_angle_increment.value = tool.angle_increment_degrees
+#	option_angle_snap_type.value = tool.angle_snap_type
 	
 	option_grid_snap_type.selected = tool.grid_snap_type as int
 	
@@ -226,3 +230,14 @@ func _on_option_grid_snap_type_item_selected(index: int) -> void:
 	tool.flush_cache()
 	#global_scene.settings.set_property(CyclopsGlobalScene.SNAPPING_GRID_SNAP_TYPE, index)
 	#global_scene.save_settings()
+
+
+#func _on_option_angle_snap_type_item_selected(index: int) -> void:
+	#tool.angle_snap_type = index as SnappingSystemGrid.AngleSnapType
+	#tool.flush_cache()
+	#pass # Replace with function body.
+
+
+func _on_spin_angle_step_size_value_changed(value: float) -> void:
+	tool.angle_increment_degrees = value
+	pass # Replace with function body.

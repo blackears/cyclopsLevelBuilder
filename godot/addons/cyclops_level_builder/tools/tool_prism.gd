@@ -219,7 +219,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 					var p_isect:Vector3 = MathUtil.intersect_plane(origin, dir, base_points[0], floor_normal)
 					var p:Vector3 = p_isect
 					if builder.snapping_enabled:
-						p = snap_point(p_isect, viewport_camera)
+						p = snap_drag_to(base_points[0], p_isect, viewport_camera)
 						#var p:Vector3 = builder.get_snapping_manager().snap_point(p_isect, SnappingQuery.new(viewport_camera))
 					base_points.append(p)
 
@@ -241,7 +241,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 						if screen_pos.distance_to(e.position) < builder.handle_screen_radius:
 							base_points.remove_at(p_idx)
 							break
-				return true		
+				return true
 			
 	elif event is InputEventMouseMotion:
 		var e:InputEventMouseMotion = event

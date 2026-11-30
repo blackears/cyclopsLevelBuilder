@@ -93,7 +93,7 @@ func start_block_drag(viewport_camera:Camera3D, event:InputEvent):
 	if result && settings.block_alignment == BlockAlignment.Type.ALIGN_TO_SURFACE:
 		#print("Hit! %s" % result)
 		drag_floor_normal = MathUtil.snap_to_best_axis_normal(result.get_world_normal())
-				
+		
 		var start_pos:Vector3 = result.get_world_position()
 
 		#var grid_step_size:float = pow(2, builder.get_global_scene().grid_size)
@@ -122,7 +122,7 @@ func start_block_drag(viewport_camera:Camera3D, event:InputEvent):
 			tool_state = ToolState.BLOCK_BASE
 		
 	else:
-		#print("Miss")
+		print("Miss")
 		var draw_plane_point:Vector3 = Vector3.ZERO
 		var draw_plane_normal:Vector3 = BlockAlignment.get_plane_normal(settings.block_alignment)
 		
@@ -132,6 +132,9 @@ func start_block_drag(viewport_camera:Camera3D, event:InputEvent):
 		var hit_result = calc_hit_point_empty_space(origin, dir, viewport_camera, draw_plane_point, draw_plane_normal)
 		block_drag_p0 = hit_result[0]
 		drag_floor_normal = hit_result[1]
+
+		if builder.snapping_enabled:
+			block_drag_p0 = snap_point(block_drag_p0, viewport_camera)
 		
 		tool_state = ToolState.BLOCK_BASE
 
@@ -320,7 +323,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 
 			if builder.snapping_enabled:
 				#block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
-				block_drag_cur = snap_drag_to(start_pos, block_drag_cur, viewport_camera)
+				block_drag_cur = snap_drag_to(block_drag_p0, block_drag_cur, viewport_camera)
 
 			#print("block_drag_cur snapped %s" % block_drag_cur)
 			
@@ -346,7 +349,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			
 			if builder.snapping_enabled:
 				#block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
-				block_drag_cur = snap_drag_to(start_pos, block_drag_cur, viewport_camera)
+				block_drag_cur = snap_drag_to(block_drag_p1, block_drag_cur, viewport_camera)
 
 			return true
 
@@ -356,7 +359,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 
 			if builder.snapping_enabled:
 				#drag_to = builder.get_snapping_manager().snap_point(drag_to, SnappingQuery.new(viewport_camera))
-				drag_to = snap_drag_to(start_pos, drag_to, viewport_camera)
+				drag_to = snap_drag_to(move_face_origin, drag_to, viewport_camera)
 			
 			#print("move_face drag_to %s" % [drag_to])
 			cmd_move_face.move_amount = (drag_to - move_face_origin).dot(cmd_move_face.move_dir_normal)
@@ -366,7 +369,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 		
 			return true
 	
-	return super._gui_input(viewport_camera, event)		
+	return super._gui_input(viewport_camera, event)
 
 
 func _activate(tool_owner:Node):
