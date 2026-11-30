@@ -87,8 +87,8 @@ func _on_spin_power_of_two_value_changed(value:float):
 	
 	tool.snap_to_grid_util.power_of_two_scale = value
 	tool.flush_cache()
-	global_scene.settings.set_property(CyclopsGlobalScene.SNAPPING_GRID_POWER_OF_TWO_SCALE, int(value))
-	global_scene.save_settings()
+	#global_scene.settings.set_property(CyclopsGlobalScene.SNAPPING_GRID_POWER_OF_TWO_SCALE, int(value))
+	#global_scene.save_settings()
 
 func _on_ed_unit_size_value_changed(value:float):
 	if !tool:
@@ -96,8 +96,8 @@ func _on_ed_unit_size_value_changed(value:float):
 		
 	tool.snap_to_grid_util.unit_size = value
 	tool.flush_cache()
-	global_scene.settings.set_property(CyclopsGlobalScene.SNAPPING_GRID_UNIT_SIZE, value)
-	global_scene.save_settings()
+	#global_scene.settings.set_property(CyclopsGlobalScene.SNAPPING_GRID_UNIT_SIZE, value)
+	#global_scene.save_settings()
 
 func _on_check_use_subdiv_toggled(toggled_on:bool):
 	if !tool:
@@ -105,8 +105,8 @@ func _on_check_use_subdiv_toggled(toggled_on:bool):
 		
 	tool.snap_to_grid_util.use_subdivisions = toggled_on
 	tool.flush_cache()
-	global_scene.settings.set_property(CyclopsGlobalScene.SNAPPING_GRID_USE_SUBDIVISIONS, toggled_on)
-	global_scene.save_settings()
+	#global_scene.settings.set_property(CyclopsGlobalScene.SNAPPING_GRID_USE_SUBDIVISIONS, toggled_on)
+	#global_scene.save_settings()
 
 func _on_spin_subdiv_value_changed(value):
 	if !tool:
@@ -114,8 +114,8 @@ func _on_spin_subdiv_value_changed(value):
 		
 	tool.snap_to_grid_util.grid_subdivisions = value
 	tool.flush_cache()
-	global_scene.settings.set_property(CyclopsGlobalScene.SNAPPING_GRID_SUBDIVISIONS, int(value))
-	global_scene.save_settings()
+	#global_scene.settings.set_property(CyclopsGlobalScene.SNAPPING_GRID_SUBDIVISIONS, int(value))
+	#global_scene.save_settings()
 
 func _on_xform_translate_value_changed(value):
 	if !tool:
@@ -174,14 +174,14 @@ func _on_popup_presets_index_pressed(index):
 	%spin_subdiv.value = subdiv
 			
 	tool.snap_to_grid_util.unit_size = unit_size
-	global_scene.settings.set_property(CyclopsGlobalScene.SNAPPING_GRID_UNIT_SIZE, unit_size)
+#	global_scene.settings.set_property(CyclopsGlobalScene.SNAPPING_GRID_UNIT_SIZE, unit_size)
 
 	tool.snap_to_grid_util.grid_subdivisions = subdiv
 	tool.flush_cache()
 	
-	global_scene.settings.set_property(CyclopsGlobalScene.SNAPPING_GRID_SUBDIVISIONS, int(subdiv))
+#	global_scene.settings.set_property(CyclopsGlobalScene.SNAPPING_GRID_SUBDIVISIONS, int(subdiv))
 
-	global_scene.save_settings()
+#	global_scene.save_settings()
 
 
 func _on_bn_presets_pressed():
@@ -213,7 +213,7 @@ func _on_popup_transform_presets_index_pressed(index):
 	tool.snap_to_grid_util.grid_transform = xform
 	tool.flush_cache()
 	
-	global_scene.settings.set_property(CyclopsGlobalScene.SNAPPING_GRID_TRANSFORM, xform)
+#	global_scene.settings.set_property(CyclopsGlobalScene.SNAPPING_GRID_TRANSFORM, xform)
 
 	global_scene.save_settings()
 	update_ui_from_props()

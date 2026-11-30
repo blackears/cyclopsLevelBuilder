@@ -59,7 +59,7 @@ func _save_to_cache()->Dictionary:
 		"snap_radius_pixels": snap_radius_pixels
 	}
 
-## @deprecated: use _snap_offset() instead
+
 ## @return Point is in world space
 func _snap_point(point:Vector3, query:SnappingQuery)->Vector3:
 	
@@ -117,10 +117,13 @@ func _snap_point(point:Vector3, query:SnappingQuery)->Vector3:
 	return best_vertex if is_finite(best_dist) else point
 
 
+func _snap_drag_to(drag_start_pos:Vector3, drag_to_pos:Vector3, query:SnappingQuery)->Vector3:
+	return _snap_point(drag_to_pos, query)
+
 ## @return offset from starting point of snapped point
-func _snap_offset(point:Vector3, query:SnappingQuery)->Vector3:
-	var clipped_point:Vector3 = _snap_point(point, query)
-	return clipped_point - query.starting_drag_point
+#func _snap_offset(point:Vector3, query:SnappingQuery)->Vector3:
+	#var clipped_point:Vector3 = _snap_point(point, query)
+	#return clipped_point - query.starting_drag_point
 
 
 func _get_properties_editor()->Control:

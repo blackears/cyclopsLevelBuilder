@@ -74,30 +74,47 @@ func snap_angle_degrees(angle:float, drag_from_point:Vector3, drag_to_point:Vect
 	if !builder.snapping_enabled:
 		return angle
 	
-	var snapped_angle = builder.get_snapping_manager().snap_angle(angle, SnappingQuery.new(drag_from_point, drag_to_point, viewport_camera, exclude_blocks))
+	var snapped_angle = builder.get_snapping_manager().snap_angle(angle, SnappingQuery.new(viewport_camera, exclude_blocks))
 	return snapped_angle
 
-func snap_point(point:Vector3, drag_from_point:Vector3, drag_to_point:Vector3, viewport_camera:Camera3D = null, exclude_blocks:Array[NodePath] = [])->Vector3:
+func snap_point(point:Vector3, viewport_camera:Camera3D = null, exclude_blocks:Array[NodePath] = [])->Vector3:
 	if !builder.snapping_enabled:
 		return point
 	
-	var snap_query:SnappingQuery = SnappingQuery.new(drag_from_point, drag_to_point, viewport_camera, exclude_blocks)
-	var offset := builder.get_snapping_manager().snap_offset(point, snap_query)
-	return point + offset
+	var snap_query:SnappingQuery = SnappingQuery.new(viewport_camera, exclude_blocks)
+	if builder.snapping_system:
+		return builder.snapping_system._snap_point(point, snap_query)
+		
+	return point
 
-func snap_points(points:PackedVector3Array, drag_from_point:Vector3, drag_to_point:Vector3, viewport_camera:Camera3D = null, exclude_blocks:Array[NodePath] = [])->PackedVector3Array:
+
+func snap_points(points:PackedVector3Array, viewport_camera:Camera3D = null, exclude_blocks:Array[NodePath] = [])->PackedVector3Array:
 	if !builder.snapping_enabled:
 		return points
 	
 	var result:PackedVector3Array
 	result.resize(points.size())
 	
-	var snap_query:SnappingQuery = SnappingQuery.new(drag_from_point, drag_to_point, viewport_camera, exclude_blocks)
+	var snap_query:SnappingQuery = SnappingQuery.new(viewport_camera, exclude_blocks)
 	for i in points.size():
-		var offset := builder.get_snapping_manager().snap_offset(points[i], snap_query)
-		result[i] = points[i] + offset
+		if builder.snapping_system:
+			result[i] = builder.snapping_system._snap_point(points[i], snap_query)
+		else:
+			result[i] = points[i]
+			
 	return result
+
+
+func snap_drag_to(drag_start_pos:Vector3, drag_to_pos:Vector3, viewport_camera:Camera3D = null, exclude_blocks:Array[NodePath] = [])->Vector3:
+	if !builder.snapping_enabled:
+		return drag_to_pos
 	
+	var snap_query:SnappingQuery = SnappingQuery.new(viewport_camera, exclude_blocks)
+	if builder.snapping_system:
+		return builder.snapping_system._snap_drag_to(drag_start_pos, drag_to_pos, snap_query)
+	return drag_to_pos
+
+
 
 func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 	#print("hotkey  check ", event)
@@ -240,7 +257,7 @@ func calc_hit_point_empty_space(origin:Vector3, dir:Vector3, viewport_camera:Cam
 
 		#var block_drag_p0:Vector3 = builder.get_snapping_manager().snap_point(hit_base, SnappingQuery.new(viewport_camera))
 		if builder.snapping_enabled:
-			snap_point(hit_base, Vector3.ZERO, Vector3.ZERO, viewport_camera)
+			snap_point(hit_base, viewport_camera)
 		
 #		return [block_drag_p0, drag_floor_normal]
 		return [hit_base, drag_floor_normal]

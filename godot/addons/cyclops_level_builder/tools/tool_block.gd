@@ -104,7 +104,7 @@ func start_block_drag(viewport_camera:Camera3D, event:InputEvent):
 		block_drag_p0 = start_pos
 		if builder.snapping_enabled:
 			#block_drag_p0 = builder.get_snapping_manager().snap_point(start_pos, SnappingQuery.new(viewport_camera))
-			block_drag_p0 = snap_point(block_drag_p0, block_drag_p0, block_drag_p0, viewport_camera)
+			block_drag_p0 = snap_point(block_drag_p0, viewport_camera)
 
 		
 		if e.ctrl_pressed:
@@ -137,7 +137,7 @@ func start_block_drag(viewport_camera:Camera3D, event:InputEvent):
 		drag_floor_normal = hit_result[1]
 		
 		if builder.snapping_enabled:
-			block_drag_p0 = snap_point(block_drag_p0, block_drag_p0, block_drag_p0, viewport_camera)
+			block_drag_p0 = snap_point(block_drag_p0, viewport_camera)
 		
 		tool_state = ToolState.BLOCK_BASE
 
@@ -324,7 +324,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			if builder.snapping_enabled:
 #				block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
 				print("<1> block_drag_p0 ", block_drag_p0, " block_drag_cur ", block_drag_cur)
-				block_drag_cur = snap_point(block_drag_cur, block_drag_p0, block_drag_cur, viewport_camera)
+				block_drag_cur = snap_drag_to(block_drag_p0, block_drag_cur, viewport_camera)
 				print("--snapped ", block_drag_cur)
 
 			#print("block_drag_cur snapped %s" % block_drag_cur)
@@ -351,7 +351,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			
 			if builder.snapping_enabled:
 #				block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
-				block_drag_cur = snap_point(block_drag_cur, block_drag_p1, block_drag_cur, viewport_camera)
+				block_drag_cur = snap_drag_to(block_drag_p1, block_drag_cur, viewport_camera)
 
 			return true
 
@@ -361,7 +361,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 
 			if builder.snapping_enabled:
 #				drag_to = builder.get_snapping_manager().snap_point(drag_to, SnappingQuery.new(viewport_camera))
-				drag_to = snap_point(drag_to, move_face_origin, drag_to, viewport_camera)
+				drag_to = snap_drag_to(move_face_origin, drag_to, viewport_camera)
 			
 			#print("move_face drag_to %s" % [drag_to])
 			cmd_move_face.move_amount = (drag_to - move_face_origin).dot(cmd_move_face.move_dir_normal)

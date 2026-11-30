@@ -21,6 +21,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
+## @deprecated: Use CyclopsBlock instead
 @tool
 extends Node3D
 class_name CyclopsBlocks

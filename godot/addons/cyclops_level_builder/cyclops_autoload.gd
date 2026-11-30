@@ -51,14 +51,14 @@ var tool_mesh:ImmediateMesh
 #@export var grid_size:int = 0
 @export var drag_angle_limit:float = deg_to_rad(5)
 
-const SNAPPING_ENABLED:String = "snapping/enabled"
-const SNAPPING_GRID_UNIT_SIZE:String = "snapping/grid/unit_size"
-const SNAPPING_GRID_USE_SUBDIVISIONS:String = "snapping/grid/use_subdivisions"
-const SNAPPING_GRID_SUBDIVISIONS:String = "snapping/grid/subdivisions"
-const SNAPPING_GRID_POWER_OF_TWO_SCALE:String = "snapping/grid/power_of_two_scale"
-const SNAPPING_GRID_TRANSFORM:String = "snapping/grid/transform"
-const SNAPPING_GRID_ANGLE:String = "snapping/grid/angle"
-const SNAPPING_GRID_SNAP_TYPE:String = "snapping/grid/snap_type"
+#const SNAPPING_ENABLED:String = "snapping/enabled"
+#const SNAPPING_GRID_UNIT_SIZE:String = "snapping/grid/unit_size"
+#const SNAPPING_GRID_USE_SUBDIVISIONS:String = "snapping/grid/use_subdivisions"
+#const SNAPPING_GRID_SUBDIVISIONS:String = "snapping/grid/subdivisions"
+#const SNAPPING_GRID_POWER_OF_TWO_SCALE:String = "snapping/grid/power_of_two_scale"
+#const SNAPPING_GRID_TRANSFORM:String = "snapping/grid/transform"
+#const SNAPPING_GRID_ANGLE:String = "snapping/grid/angle"
+#const SNAPPING_GRID_SNAP_TYPE:String = "snapping/grid/snap_type"
 
 
 @export_file("*.config") var settings_file:String = "cyclops_settings.config"
@@ -91,28 +91,30 @@ func _ready():
 		settings.load_from_file(settings_file)
 
 func init_settings():
-	settings.add_setting(SNAPPING_ENABLED, true, TYPE_BOOL)
-	settings.add_setting(SNAPPING_GRID_UNIT_SIZE, 1, TYPE_FLOAT)
-	settings.add_setting(SNAPPING_GRID_POWER_OF_TWO_SCALE, 0, TYPE_INT)
-	settings.add_setting(SNAPPING_GRID_USE_SUBDIVISIONS, false, TYPE_BOOL)
-	settings.add_setting(SNAPPING_GRID_SUBDIVISIONS, 10, TYPE_INT)
-	settings.add_setting(SNAPPING_GRID_TRANSFORM, Transform3D.IDENTITY, TYPE_TRANSFORM3D)
-	settings.add_setting(SNAPPING_GRID_ANGLE, 15, TYPE_FLOAT)
+	#settings.add_setting(SNAPPING_ENABLED, true, TYPE_BOOL)
+	#settings.add_setting(SNAPPING_GRID_UNIT_SIZE, 1, TYPE_FLOAT)
+	#settings.add_setting(SNAPPING_GRID_POWER_OF_TWO_SCALE, 0, TYPE_INT)
+	#settings.add_setting(SNAPPING_GRID_USE_SUBDIVISIONS, false, TYPE_BOOL)
+	#settings.add_setting(SNAPPING_GRID_SUBDIVISIONS, 10, TYPE_INT)
+	#settings.add_setting(SNAPPING_GRID_TRANSFORM, Transform3D.IDENTITY, TYPE_TRANSFORM3D)
+	#settings.add_setting(SNAPPING_GRID_ANGLE, 15, TYPE_FLOAT)
+	pass
 
 func save_settings():
 	#print("saving ", settings_file)
 	settings.save_to_file(settings_file)
 
+## @deprecated
 func calc_snap_to_grid_util():
 	var snap_to_grid_util:SnapToGridUtil = SnapToGridUtil.new()
-	#print("calc_snap_to_grid_util")
-	snap_to_grid_util.unit_size = settings.get_property(SNAPPING_GRID_UNIT_SIZE)
-	#print("unit_size ", snap_to_grid_util.unit_size)
-	snap_to_grid_util.power_of_two_scale = settings.get_property(SNAPPING_GRID_POWER_OF_TWO_SCALE)
-	#print("power_of_two_scale ", snap_to_grid_util.power_of_two_scale)
-	snap_to_grid_util.use_subdivisions = settings.get_property(SNAPPING_GRID_USE_SUBDIVISIONS)
-	snap_to_grid_util.grid_subdivisions = settings.get_property(SNAPPING_GRID_SUBDIVISIONS)
-	snap_to_grid_util.grid_transform = settings.get_property(SNAPPING_GRID_TRANSFORM)
+	##print("calc_snap_to_grid_util")
+	#snap_to_grid_util.unit_size = settings.get_property(SNAPPING_GRID_UNIT_SIZE)
+	##print("unit_size ", snap_to_grid_util.unit_size)
+	#snap_to_grid_util.power_of_two_scale = settings.get_property(SNAPPING_GRID_POWER_OF_TWO_SCALE)
+	##print("power_of_two_scale ", snap_to_grid_util.power_of_two_scale)
+	#snap_to_grid_util.use_subdivisions = settings.get_property(SNAPPING_GRID_USE_SUBDIVISIONS)
+	#snap_to_grid_util.grid_subdivisions = settings.get_property(SNAPPING_GRID_SUBDIVISIONS)
+	#snap_to_grid_util.grid_transform = settings.get_property(SNAPPING_GRID_TRANSFORM)
 	return snap_to_grid_util
 	
 #Called by CyclopsLevelBuilder to draw 2D components

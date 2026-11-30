@@ -21,8 +21,7 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
-##@deprecated: Replaced by cyclops_block.tres
-
+## @deprecated: Use CyclopsBlock instead
 @tool
 extends Node
 class_name CyclopsConvexBlock

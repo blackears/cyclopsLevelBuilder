@@ -162,7 +162,7 @@ func get_overlay(name:String)->CyclopsOverlayObject:
 		if overlay.name == name:
 			return overlay
 	return null
-	
+
 func get_snapping_manager()->SnappingManager:
 	var mgr:SnappingManager = SnappingManager.new()
 	#mgr.snap_enabled = snapping_enabled

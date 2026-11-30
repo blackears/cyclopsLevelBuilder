@@ -32,25 +32,33 @@ var move_constraint:MoveConstraint.Type = MoveConstraint.Type.NONE
 
 var plugin:CyclopsLevelBuilder
 
+
 func _activate(plugin:CyclopsLevelBuilder):
 	self.plugin = plugin
-	
+
+
 func _deactivate():
 	pass
 
-## @deprecated: use _snap_offset() instead
+
 func _snap_point(point:Vector3, query:SnappingQuery)->Vector3:
 	return point
 
-func _snap_offset(point:Vector3, query:SnappingQuery)->Vector3:
-	return point
 
-func _snap_angle(angle:float, query:SnappingQuery)->float:
+func _snap_drag_to(drag_start_pos:Vector3, drag_to_pos:Vector3, query:SnappingQuery)->Vector3:
+	return drag_to_pos
+
+#func _snap_offset(point:Vector3, query:SnappingQuery)->Vector3:
+	#return point
+
+func _snap_angle_degrees(angle:float, query:SnappingQuery)->float:
 	return angle
+
 
 func _get_properties_editor()->Control:
 	return null
-	
+
+
 func constrain_point(point:Vector3, target_point:Vector3, move_constraint:MoveConstraint.Type = MoveConstraint.Type.NONE)->Vector3:
 	match move_constraint:
 		MoveConstraint.Type.NONE:

@@ -40,7 +40,9 @@ enum GridSnapType { SNAP_TO_GRID, SNAP_INCREMENT }
 	set(value):
 		grid_transform = value
 #		grid_transform_inv = grid_transform.affine_inverse()
-		
+
+@export var angle_size_degrees:float = 90
+
 const SNAPPING_TOOL_ID:String = "grid"
 #var snap_to_grid_util:SnapToGridUtil = SnapToGridUtil.new()
 
@@ -98,7 +100,8 @@ func save_to_cache():
 		#"power_of_two_scale": power_of_two_scale,
 		"grid_transform": SerialUtil.save_cache_transform_3d(grid_transform),
 	}
-	
+
+
 func _snap_point_to_grid(point:Vector3)->Vector3:
 	var clip_space:Vector3 = grid_transform.affine_inverse() * point
 	var clip_space_clipped:Vector3 = (clip_space + Vector3.ONE * .5).floor()
@@ -107,38 +110,70 @@ func _snap_point_to_grid(point:Vector3)->Vector3:
 
 ## Snap point to grid.  Point is in world space.
 func _snap_point(point:Vector3, query:SnappingQuery)->Vector3:
-	var offset:Vector3 = _snap_offset(point, query)
-	return offset + query.starting_drag_point
-	
-	#var target_point = snap_to_grid_util.snap_point(point)
-	#return target_point
-
-
-func _snap_offset(point:Vector3, query:SnappingQuery)->Vector3:
 	match grid_snap_type:
 		GridSnapType.SNAP_TO_GRID:
-			print("snapping to grid ", grid_transform)
+			#print("snapping to grid ", grid_transform)
 			var clip_space:Vector3 = grid_transform.affine_inverse() * point
 			var clip_space_clipped:Vector3 = (clip_space + Vector3.ONE * .5).floor()
 			var clipped_position:Vector3 = grid_transform * clip_space_clipped
-			var result = clipped_position - query.starting_drag_point
+			return clipped_position
 			#print("clip_space %s %s %s %s" % [str(clip_space), str(clip_space_clipped), str(clipped_position), str(result)])
-			return result
 		
 		GridSnapType.SNAP_INCREMENT:
-			var offset = query.drag_to_point - query.starting_drag_point
+			#var offset = query.drag_to_point - query.starting_drag_point
+			#var clip_space_offset:Vector3 = grid_transform.basis.inverse() * offset
+			#var clip_space_offset_clipped:Vector3 = (clip_space_offset + Vector3.ONE * .5).floor()
+			#var clipped_offset = grid_transform.basis * clip_space_offset_clipped
+			
+			return point
+	
+	return point
+
+func _snap_drag_to(drag_start_pos:Vector3, drag_to_pos:Vector3, query:SnappingQuery)->Vector3:
+	match grid_snap_type:
+		GridSnapType.SNAP_TO_GRID:
+			#print("snapping to grid ", grid_transform)
+			var clip_space:Vector3 = grid_transform.affine_inverse() * drag_to_pos
+			var clip_space_clipped:Vector3 = (clip_space + Vector3.ONE * .5).floor()
+			var clipped_position:Vector3 = grid_transform * clip_space_clipped
+			return clipped_position
+			#print("clip_space %s %s %s %s" % [str(clip_space), str(clip_space_clipped), str(clipped_position), str(result)])
+		
+		GridSnapType.SNAP_INCREMENT:
+			var offset = drag_to_pos - drag_start_pos
 			var clip_space_offset:Vector3 = grid_transform.basis.inverse() * offset
 			var clip_space_offset_clipped:Vector3 = (clip_space_offset + Vector3.ONE * .5).floor()
 			var clipped_offset = grid_transform.basis * clip_space_offset_clipped
 			
-			return clipped_offset
+			return drag_start_pos + clipped_offset
+	
+	return drag_to_pos
 
-	return point - query.starting_drag_point
+#func _snap_offset(point:Vector3, query:SnappingQuery)->Vector3:
+	#match grid_snap_type:
+		#GridSnapType.SNAP_TO_GRID:
+			#print("snapping to grid ", grid_transform)
+			#var clip_space:Vector3 = grid_transform.affine_inverse() * point
+			#var clip_space_clipped:Vector3 = (clip_space + Vector3.ONE * .5).floor()
+			#var clipped_position:Vector3 = grid_transform * clip_space_clipped
+			#var result = clipped_position - query.starting_drag_point
+			##print("clip_space %s %s %s %s" % [str(clip_space), str(clip_space_clipped), str(clipped_position), str(result)])
+			#return result
+		#
+		#GridSnapType.SNAP_INCREMENT:
+			#var offset = query.drag_to_point - query.starting_drag_point
+			#var clip_space_offset:Vector3 = grid_transform.basis.inverse() * offset
+			#var clip_space_offset_clipped:Vector3 = (clip_space_offset + Vector3.ONE * .5).floor()
+			#var clipped_offset = grid_transform.basis * clip_space_offset_clipped
+			#
+			#return clipped_offset
+#
+	#return point - query.starting_drag_point
 	
 	
-func _snap_angle(angle:float, query:SnappingQuery)->float:
-	var snap_angle:float = plugin.get_global_scene().settings.get_property(CyclopsGlobalScene.SNAPPING_GRID_ANGLE)
-	return floor(angle / snap_angle) * snap_angle
+func _snap_angle_degrees(angle:float, query:SnappingQuery)->float:
+	#var snap_angle:float = plugin.get_global_scene().settings.get_property(CyclopsGlobalScene.SNAPPING_GRID_ANGLE)
+	return floor(angle / angle_size_degrees) * angle_size_degrees
 
 
 func _get_properties_editor()->Control:

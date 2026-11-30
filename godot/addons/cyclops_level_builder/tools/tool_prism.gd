@@ -164,7 +164,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 						#var p:Vector3 = builder.get_snapping_manager().snap_point(result.get_world_position(), SnappingQuery.new(viewport_camera))
 						var p:Vector3 = result.get_world_position()
 						if builder.snapping_enabled:
-							p = snap_point(p, p, p, viewport_camera)
+							p = snap_point(p, viewport_camera)
 
 						base_points.append(p)
 						preview_point = p
@@ -187,7 +187,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 #						var p:Vector3 = builder.get_snapping_manager().snap_point(start_pos, SnappingQuery.new(viewport_camera))
 						var p:Vector3 = start_pos
 						if builder.snapping_enabled:
-							p = snap_point(p, start_pos, start_pos, viewport_camera)
+							p = snap_point(p, viewport_camera)
 						base_points.append(p)
 						
 						return true
@@ -219,7 +219,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 					var p_isect:Vector3 = MathUtil.intersect_plane(origin, dir, base_points[0], floor_normal)
 					var p:Vector3 = p_isect
 					if builder.snapping_enabled:
-						p = snap_point(p_isect, p_isect, p_isect, viewport_camera)
+						p = snap_point(p_isect, viewport_camera)
 						#var p:Vector3 = builder.get_snapping_manager().snap_point(p_isect, SnappingQuery.new(viewport_camera))
 					base_points.append(p)
 
@@ -262,7 +262,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			preview_point = p_isect
 			if builder.snapping_enabled:
 				#preview_point = builder.get_snapping_manager().snap_point(p_isect, SnappingQuery.new(viewport_camera))
-				preview_point = snap_point(preview_point, base_points[0], p_isect, viewport_camera)
+				preview_point = snap_drag_to(base_points[0], p_isect, viewport_camera)
 			
 
 		elif tool_state == ToolState.DRAG_HEIGHT:
@@ -270,7 +270,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			
 			if builder.snapping_enabled:
 #				block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
-				block_drag_cur = snap_point(block_drag_cur, base_points[0], block_drag_cur, viewport_camera)
+				block_drag_cur = snap_drag_to(base_points[0], block_drag_cur, viewport_camera)
 			
 			drag_offset = block_drag_cur - base_points[0]
 			var bounding_points:PackedVector3Array = MathUtil.bounding_polygon_3d(base_points, floor_normal)

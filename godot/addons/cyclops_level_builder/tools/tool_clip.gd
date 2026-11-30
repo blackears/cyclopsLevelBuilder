@@ -169,7 +169,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 					var p:Vector3 = p_hit
 					if builder.snapping_enabled:
 #						p = builder.get_snapping_manager().snap_point(p_hit, SnappingQuery.new(viewport_camera))
-						p = snap_point(p, p, p, viewport_camera)
+						p = snap_point(p, viewport_camera)
 					p = MathUtil.closest_point_on_plane(p, p_hit, p_norm)
 					
 					if !has_clip_point(p):

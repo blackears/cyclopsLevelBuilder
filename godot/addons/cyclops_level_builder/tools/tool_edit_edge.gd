@@ -636,7 +636,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			
 			if builder.snapping_enabled:
 #				offset = builder.get_snapping_manager().snap_point(offset, SnappingQuery.new(viewport_camera))
-				drag_to = snap_point(drag_to, drag_handle_start_pos, drag_to, viewport_camera)
+				drag_to = snap_drag_to(drag_handle_start_pos, drag_to, viewport_camera)
 
 			var offset:Vector3 = drag_to - drag_start_pos
 			

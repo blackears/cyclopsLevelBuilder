@@ -45,7 +45,7 @@ func snap_angle(angle:float, query:SnappingQuery)->float:
 	if !snap_tool:
 		return angle
 	
-	return snap_tool._snap_angle(angle, query)
+	return snap_tool._snap_angle_degrees(angle, query)
 	
 	
 	
