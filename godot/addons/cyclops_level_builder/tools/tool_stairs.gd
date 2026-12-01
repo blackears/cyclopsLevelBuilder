@@ -306,7 +306,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			#var p_snapped:Vector3 = builder.get_snapping_manager().snap_point(p_isect, SnappingQuery.new(viewport_camera))
 			base_drag_cur = p_isect
 			if builder.snapping_enabled:
-				base_drag_cur = snap_drag_to(drag_origin, base_drag_cur, viewport_camera)
+				base_drag_cur = snap_drag_to(drag_origin, drag_origin, base_drag_cur, viewport_camera)
 				
 			return true
 			
@@ -315,7 +315,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			
 			#block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
 			if builder.snapping_enabled:
-				base_drag_cur = snap_drag_to(drag_origin, base_drag_cur, viewport_camera)
+				base_drag_cur = snap_drag_to(drag_origin, drag_origin, base_drag_cur, viewport_camera)
 			
 			return true
 				

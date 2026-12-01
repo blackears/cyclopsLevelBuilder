@@ -87,6 +87,9 @@ static func closest_point_on_line(ray_origin:Vector3, ray_dir:Vector3, line_orig
 	var w_perp:Vector3 = ray_dir.cross(a)
 	return intersect_plane(line_origin, line_dir, ray_origin, w_perp)
 
+static func closest_point_on_line_to_point(point:Vector3, line_origin:Vector3, line_dir:Vector3)->Vector3:
+	return (point - line_origin).project(line_dir) + line_origin
+
 static func closest_point_on_plane(point:Vector3, plane_origin:Vector3, plane_dir:Vector3)->Vector3:
 	return point - (point - plane_origin).project(plane_dir)
 

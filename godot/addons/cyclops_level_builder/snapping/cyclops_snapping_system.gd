@@ -45,7 +45,8 @@ func _snap_point(point:Vector3, query:SnappingQuery)->Vector3:
 	return point
 
 
-func _snap_drag_to(drag_start_pos:Vector3, drag_to_pos:Vector3, query:SnappingQuery)->Vector3:
+## @return New position of point after a drag from drag_start_pos to drag_to_pos
+func _snap_drag_to(point:Vector3, drag_start_pos:Vector3, drag_to_pos:Vector3, query:SnappingQuery)->Vector3:
 	return drag_to_pos
 
 #func _snap_offset(point:Vector3, query:SnappingQuery)->Vector3:

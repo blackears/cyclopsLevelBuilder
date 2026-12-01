@@ -105,13 +105,13 @@ func snap_points(points:PackedVector3Array, viewport_camera:Camera3D = null, exc
 	return result
 
 
-func snap_drag_to(drag_start_pos:Vector3, drag_to_pos:Vector3, viewport_camera:Camera3D = null, exclude_blocks:Array[NodePath] = [])->Vector3:
+func snap_drag_to(point:Vector3, drag_start_pos:Vector3, drag_to_pos:Vector3, viewport_camera:Camera3D = null, exclude_blocks:Array[NodePath] = [])->Vector3:
 	if !builder.snapping_enabled:
 		return drag_to_pos
 	
 	var snap_query:SnappingQuery = SnappingQuery.new(viewport_camera, exclude_blocks)
 	if builder.snapping_system:
-		return builder.snapping_system._snap_drag_to(drag_start_pos, drag_to_pos, snap_query)
+		return builder.snapping_system._snap_drag_to(point, drag_start_pos, drag_to_pos, snap_query)
 	return drag_to_pos
 
 

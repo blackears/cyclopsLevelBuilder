@@ -40,7 +40,7 @@ var drag_start_pos:Vector3
 #enum MoveConstraint { NONE, AXIS_X, AXIS_Y, AXIS_Z, PLANE_XY, PLANE_XZ, PLANE_YZ, PLANE_VIEWPORT }
 var move_constraint:MoveConstraint.Type = MoveConstraint.Type.NONE
 
-var gizmo_translate:Node3D
+var gizmo_translate:GizmoTranslate
 
 var cmd_move_edge:CommandMoveEdges
 
@@ -297,22 +297,23 @@ func _deactivate():
 
 func start_drag(viewport_camera:Camera3D, event:InputEvent):
 	var e:InputEventMouseMotion = event
-	move_constraint = MoveConstraint.Type.NONE
+	move_constraint = MoveConstraint.Type.PLANE_VIEWPORT
 
 	var origin:Vector3 = viewport_camera.project_ray_origin(e.position)
 	var dir:Vector3 = viewport_camera.project_ray_normal(e.position)
 	var active_block:Node3D = builder.get_active_block()
 	var xform_basis:Basis = calc_gizmo_basis(average_normal, active_block, viewport_camera, settings.transform_space)
 
+	# First check for intersection with translation gizmo
 	if gizmo_translate:
 	
 		#var origin:Vector3 = viewport_camera.project_ray_origin(e.position)
 		#var dir:Vector3 = viewport_camera.project_ray_normal(e.position)
 		
-		var part_res:GizmoTranslate.IntersectResult = gizmo_translate.intersect(origin, dir, viewport_camera)
-		if part_res:
+		var pick_result:GizmoTranslate.IntersectResult = gizmo_translate.pick_gizmo_component(origin, dir, viewport_camera)
+		if pick_result:
 			#print("Gizmo hit ", part_res.part)
-			match part_res.part:
+			match pick_result.part:
 				GizmoTranslate.Part.AXIS_X:
 					move_constraint = MoveConstraint.Type.AXIS_X
 				GizmoTranslate.Part.AXIS_Y:
@@ -325,9 +326,17 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 					move_constraint = MoveConstraint.Type.PLANE_XZ
 				GizmoTranslate.Part.PLANE_YZ:
 					move_constraint = MoveConstraint.Type.PLANE_YZ
+				_:
+					move_constraint = MoveConstraint.Type.PLANE_VIEWPORT
 		
-			drag_handle_start_pos = part_res.pos_world
-			drag_start_pos = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
+			drag_handle_start_pos = gizmo_translate.global_position
+			#drag_handle_start_pos = pick_result.pos_world
+			drag_start_pos = constrain_point(move_constraint, pick_result.pos_world, drag_handle_start_pos, xform_basis, viewport_camera)
+			
+
+			#print("start drag_handle_start_pos ", drag_handle_start_pos)
+			#print("start drag_start_pos ", drag_start_pos)
+			#drag_start_pos = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
 
 	#		print("res obj %s" % result.object.get_path())
 			var sel_blocks:Array[CyclopsBlock] = builder.get_selected_blocks()
@@ -349,38 +358,38 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 			return
 
 
-	if e.alt_pressed:
-		move_constraint = MoveConstraint.Type.AXIS_Y
-	else:
-		move_constraint = MoveConstraint.Type.PLANE_XZ
-		
-	var res:PickHandleResult = pick_closest_handle(viewport_camera, drag_mouse_start_pos, builder.handle_screen_radius)
-
-	if res:
-		var handle:HandleEdge = res.handle
-		drag_handle_start_pos = res.position
-		drag_start_pos = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
-		tool_state = ToolState.DRAGGING
-		#print("drag habdle start pos ", drag_handle_start_pos)
-
-		cmd_move_edge = CommandMoveEdges.new()
-		cmd_move_edge.builder = builder
-
-		var handle_block:CyclopsBlock = builder.get_node(handle.block_path)
-		if handle_block.control_mesh.edges[handle.edge_index].selected:
-			var sel_blocks:Array[CyclopsBlock] = builder.get_selected_blocks()
-			for block in sel_blocks:
-				var vol:ConvexVolume = block.control_mesh
-				for e_idx in vol.edges.size():
-					var edge:ConvexVolume.EdgeInfo = vol.edges[e_idx]
-					if edge.selected:
-						cmd_move_edge.add_edge(block.get_path(), e_idx)
-		else:
-			cmd_move_edge.add_edge(handle.block_path, handle.edge_index)
-			
-		return
+	#if e.alt_pressed:
+		#move_constraint = MoveConstraint.Type.AXIS_Y
+	#else:
+		#move_constraint = MoveConstraint.Type.PLANE_XZ
+		#
+	#var res:PickHandleResult = pick_closest_handle(viewport_camera, drag_mouse_start_pos, builder.handle_screen_radius)
+#
+	#if res:
+		#var handle:HandleEdge = res.handle
+		#drag_handle_start_pos = res.position
+		#drag_start_pos = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
+		#tool_state = ToolState.DRAGGING
+		##print("drag habdle start pos ", drag_handle_start_pos)
+#
+		#cmd_move_edge = CommandMoveEdges.new()
+		#cmd_move_edge.builder = builder
+#
+		#var handle_block:CyclopsBlock = builder.get_node(handle.block_path)
+		#if handle_block.control_mesh.edges[handle.edge_index].selected:
+			#var sel_blocks:Array[CyclopsBlock] = builder.get_selected_blocks()
+			#for block in sel_blocks:
+				#var vol:ConvexVolume = block.control_mesh
+				#for e_idx in vol.edges.size():
+					#var edge:ConvexVolume.EdgeInfo = vol.edges[e_idx]
+					#if edge.selected:
+						#cmd_move_edge.add_edge(block.get_path(), e_idx)
+		#else:
+			#cmd_move_edge.add_edge(handle.block_path, handle.edge_index)
+			#
+		#return
 	
-	#Drag selectio rectangle
+	#Drag selection rectangle
 	tool_state = ToolState.DRAG_SELECTION
 	drag_select_start_pos = e.position
 	drag_select_to_pos = e.position
@@ -431,7 +440,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 					var undo:EditorUndoRedoManager = builder.get_undo_redo()
 
 					cmd.add_to_undo_manager(undo)
-								
+		
 		elif e.keycode == KEY_G:
 			
 			if e.is_pressed() && tool_state == ToolState.NONE:
@@ -514,10 +523,10 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 						cmd.add_edge(handle.block_path, handle.edge_index)
 						#print("selectibg %s" % handle.vertex_index)
 
-					if cmd.will_change_anything():					
+					if cmd.will_change_anything():
 						var undo:EditorUndoRedoManager = builder.get_undo_redo()
 						cmd.add_to_undo_manager(undo)
-										
+					
 					tool_state = ToolState.NONE
 					setup_tool()
 					
@@ -594,7 +603,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 		var e:InputEventMouseMotion = event
 
 		if (e.button_mask & MOUSE_BUTTON_MASK_MIDDLE):
-			return false		
+			return false
 			
 		if tool_state == ToolState.READY:
 			if e.position.distance_squared_to(drag_mouse_start_pos) > MathUtil.square(builder.drag_start_radius):
@@ -607,15 +616,16 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			var origin:Vector3 = viewport_camera.project_ray_origin(e.position)
 			var dir:Vector3 = viewport_camera.project_ray_normal(e.position)
 
-			if !drag_handle_start_pos.is_finite():
-				#If start point set to infinite, replace with point along view ray
-				drag_handle_start_pos = origin + dir * 20
+			#if !drag_handle_start_pos.is_finite():
+				##If start point set to infinite, replace with point along view ray
+				#drag_handle_start_pos = origin + dir * 20
 				
 			var active_block:Node3D = builder.get_active_block()
 			var xform_basis:Basis = calc_gizmo_basis(average_normal, active_block, viewport_camera, settings.transform_space)
 			
 
-			var drag_to:Vector3 = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
+			#var drag_to:Vector3 = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
+			var drag_to:Vector3 = constrained_pick_target(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
 			
 			#var drag_to:Vector3
 			#match move_constraint:
@@ -634,11 +644,20 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 				#MoveConstraint.Type.PLANE_VIEWPORT:
 					#drag_to = MathUtil.intersect_plane(origin, dir, drag_handle_start_pos, viewport_camera.global_transform.basis.z)
 			
+			var offset:Vector3 = drag_to - drag_start_pos
+			
+			#print("drag_handle_start_pos ", drag_handle_start_pos)
+			#print("drag_start_pos ", drag_start_pos)
 			if builder.snapping_enabled:
 #				offset = builder.get_snapping_manager().snap_point(offset, SnappingQuery.new(viewport_camera))
-				drag_to = snap_drag_to(drag_handle_start_pos, drag_to, viewport_camera)
+				#print("start drag_to ", drag_to)
+				drag_to = snap_drag_to(drag_handle_start_pos, drag_start_pos, drag_to, viewport_camera)
+				#print("--after snap drag_to ", drag_to)
+				drag_to = constrain_point(move_constraint, drag_to, drag_handle_start_pos, xform_basis, viewport_camera)
+				#print("--after constrain drag_to ", drag_to)
+				#drag_to += drag_start_pos - drag_handle_start_pos
 
-			var offset:Vector3 = drag_to - drag_start_pos
+				offset = drag_to - drag_handle_start_pos
 			
 			cmd_move_edge.move_offset = offset
 			cmd_move_edge.pre_do_it()

@@ -41,7 +41,7 @@ class IntersectResult:
 	var part:Part
 	var pos_world:Vector3
 
-func intersect(ray_origin:Vector3, ray_dir:Vector3, viewport_camera:Camera3D)->IntersectResult:
+func pick_gizmo_component(ray_origin:Vector3, ray_dir:Vector3, viewport_camera:Camera3D)->IntersectResult:
 	var result:IntersectResult = IntersectResult.new()
 	result.part = Part.NONE
 #	if intersect_part(ray_origin, ray_dir, viewport_camera, $gizmo_translate/axis_y):

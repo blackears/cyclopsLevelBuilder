@@ -446,7 +446,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 
 			if builder.snapping_enabled:
 				#block_drag_cur += builder.get_snapping_manager().snap_offset(block_drag_cur, SnappingQuery.new(block_drag_p0, viewport_camera))
-				block_drag_cur = snap_drag_to(block_drag_p0, block_drag_cur, viewport_camera)
+				block_drag_cur = snap_drag_to(block_drag_p0, block_drag_p0, block_drag_cur, viewport_camera)
 			
 			cmd_xform_blocks.transform = Transform3D(Basis.IDENTITY, block_drag_cur - block_drag_p0)
 			#print("cmd_move_blocks.move_offset %s" % cmd_move_blocks.move_offset)

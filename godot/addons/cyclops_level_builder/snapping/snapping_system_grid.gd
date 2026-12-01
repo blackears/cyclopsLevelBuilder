@@ -131,7 +131,7 @@ func _snap_point(point:Vector3, query:SnappingQuery)->Vector3:
 	
 	return point
 
-func _snap_drag_to(drag_start_pos:Vector3, drag_to_pos:Vector3, query:SnappingQuery)->Vector3:
+func _snap_drag_to(point:Vector3, drag_start_pos:Vector3, drag_to_pos:Vector3, query:SnappingQuery)->Vector3:
 	match grid_snap_type:
 		GridSnapType.SNAP_TO_GRID:
 			#print("snapping to grid ", grid_transform)
@@ -147,7 +147,7 @@ func _snap_drag_to(drag_start_pos:Vector3, drag_to_pos:Vector3, query:SnappingQu
 			var clip_space_offset_clipped:Vector3 = (clip_space_offset + Vector3.ONE * .5).floor()
 			var clipped_offset = grid_transform.basis * clip_space_offset_clipped
 			
-			return drag_start_pos + clipped_offset
+			return point + clipped_offset
 	
 	return drag_to_pos
 

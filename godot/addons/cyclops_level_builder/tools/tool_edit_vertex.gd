@@ -47,7 +47,7 @@ var added_point_pos:Vector3
 var cmd_move_vertex:CommandMoveVertices
 var cmd_add_vertex:CommandAddVertices
 
-var gizmo_translate:Node3D
+var gizmo_translate:GizmoTranslate
 	
 var watched_blocks:Array[CyclopsBlock]
 
@@ -247,11 +247,10 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 	
 
 	if gizmo_translate:
-	
-		var part_res:GizmoTranslate.IntersectResult = gizmo_translate.intersect(origin, dir, viewport_camera)
-		if part_res:
+		var pick_result:GizmoTranslate.IntersectResult = gizmo_translate.pick_gizmo_component(origin, dir, viewport_camera)
+		if pick_result:
 #			print("Gizmo hit ", part_res.part)
-			match part_res.part:
+			match pick_result.part:
 				GizmoTranslate.Part.AXIS_X:
 					move_constraint = MoveConstraint.Type.AXIS_X
 				GizmoTranslate.Part.AXIS_Y:
@@ -267,9 +266,11 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 		
 			drag_handle_start_pos = gizmo_translate.global_position
 
-			drag_start_pos = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
+			#drag_start_pos = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
+			drag_start_pos = constrain_point(move_constraint, pick_result.pos_world, drag_handle_start_pos, xform_basis, viewport_camera)
 
-			#print("drag_handle_start_pos ", drag_handle_start_pos)
+			print("start drag_handle_start_pos ", drag_handle_start_pos)
+			print("start  drag_start_pos ", drag_start_pos)
 
 	#		print("res obj %s" % result.object.get_path())
 			var sel_blocks:Array[CyclopsBlock] = builder.get_selected_blocks()
@@ -606,21 +607,32 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 				drag_handle_start_pos = origin + dir * 20
 
 			var active_block:Node3D = builder.get_active_block()
-#			var gizmo_global_xform:Transform3D = calc_gizmo_transform(origin, average_normal, active_block, viewport_camera, settings.transform_space)
 			var xform_basis:Basis = calc_gizmo_basis(average_normal, active_block, viewport_camera, settings.transform_space)
+
+#			var drag_to:Vector3 = rigin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
 			
 			#print("drag_handle_start_pos ", drag_handle_start_pos)
 			#print("basis ", xform_basis)
-			var drag_to:Vector3 = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
+#			var drag_to:Vector3 = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
+			var drag_to:Vector3 = constrained_pick_target(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
 			
 			
 			#print("send snap bock-2- ", drag_home_block)
-			if builder.snapping_enabled:
-				drag_to = snap_drag_to(drag_handle_start_pos, drag_to, viewport_camera, [drag_home_block])
-				#drag_to = builder.get_snapping_manager().snap_point(drag_to, SnappingQuery.new(viewport_camera, [drag_home_block]))
+			#if builder.snapping_enabled:
+				#drag_to = snap_drag_to(drag_handle_start_pos, drag_to, viewport_camera, [drag_home_block])
 			#print("drag_to snapped ", drag_to)
+			var offset:Vector3 = drag_to - drag_start_pos
+
+			if builder.snapping_enabled:
+				print("start drag_to ", drag_to)
+				drag_to = snap_drag_to(drag_handle_start_pos, drag_start_pos, drag_to, viewport_camera)
+				print("--after snap drag_to ", drag_to)
+				drag_to = constrain_point(move_constraint, drag_to, drag_handle_start_pos, xform_basis, viewport_camera)
+				print("--after constrain drag_to ", drag_to)
+
+				offset = drag_to - drag_handle_start_pos
 			
-			cmd_move_vertex.move_offset = drag_to - drag_start_pos
+			cmd_move_vertex.move_offset = offset
 			#print("cmd_move_vertex.move_offset ", cmd_move_vertex.move_offset)
 			cmd_move_vertex.pre_do_it()
 
@@ -640,7 +652,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 
 			#print("send snap bock ", drag_home_block)
 			if builder.snapping_enabled:
-				drag_to = snap_drag_to(drag_handle_start_pos, drag_to, viewport_camera, [drag_home_block])
+				drag_to = snap_drag_to(drag_handle_start_pos, drag_start_pos, drag_to, viewport_camera, [drag_home_block])
 #				drag_to = builder.get_snapping_manager().snap_point(drag_to, SnappingQuery.new(viewport_camera, [drag_home_block]))
 
 			added_point_pos = drag_to

@@ -273,7 +273,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			var p_isect:Vector3 = MathUtil.intersect_plane(origin, dir, base_center, floor_normal)
 			if builder.snapping_enabled:
 				#var p_snapped:Vector3 = builder.get_snapping_manager().snap_point(p_isect, SnappingQuery.new(viewport_camera))
-				p_isect = snap_drag_to(base_center, p_isect, viewport_camera)
+				p_isect = snap_drag_to(base_center, base_center, p_isect, viewport_camera)
 			first_ring_radius = (p_isect - base_center).length()
 
 			return true
@@ -282,7 +282,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			var p_isect:Vector3 = MathUtil.intersect_plane(origin, dir, base_center, floor_normal)
 			if builder.snapping_enabled:
 #				var p_snapped:Vector3 = builder.get_snapping_manager().snap_point(p_isect, SnappingQuery.new(viewport_camera))
-				p_isect = snap_drag_to(base_center, p_isect, viewport_camera)
+				p_isect = snap_drag_to(base_center, base_center, p_isect, viewport_camera)
 			second_ring_radius = (p_isect - base_center).length()
 
 			return true
@@ -292,7 +292,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			
 			if builder.snapping_enabled:
 #				block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
-				block_drag_cur = snap_drag_to(base_center, block_drag_cur, viewport_camera)
+				block_drag_cur = snap_drag_to(base_center, base_center, block_drag_cur, viewport_camera)
 
 			
 			drag_offset = block_drag_cur - base_center

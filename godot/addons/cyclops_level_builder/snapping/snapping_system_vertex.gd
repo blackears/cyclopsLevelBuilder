@@ -117,7 +117,7 @@ func _snap_point(point:Vector3, query:SnappingQuery)->Vector3:
 	return best_vertex if is_finite(best_dist) else point
 
 
-func _snap_drag_to(drag_start_pos:Vector3, drag_to_pos:Vector3, query:SnappingQuery)->Vector3:
+func _snap_drag_to(point:Vector3, drag_start_pos:Vector3, drag_to_pos:Vector3, query:SnappingQuery)->Vector3:
 	return _snap_point(drag_to_pos, query)
 
 ## @return offset from starting point of snapped point
