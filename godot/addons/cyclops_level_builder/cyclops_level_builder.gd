@@ -112,7 +112,7 @@ var tool_overlay_extrude:float = .01
 var tool_uv_transform:Transform2D
 var tool_material_path:String
 
-var handle_screen_radius:float = 6
+var handle_screen_radius:float = 20
 
 var drag_start_radius:float = 6
 
@@ -137,7 +137,7 @@ signal xray_mode_changed(value:bool)
 	get:
 		return xray_mode
 	set(value):
-		if xray_mode != value:		
+		if xray_mode != value:
 			xray_mode = value
 			xray_mode_changed.emit(value)
 

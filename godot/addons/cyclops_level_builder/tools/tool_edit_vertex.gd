@@ -179,40 +179,88 @@ func setup_tool():
 		average_normal = average_normal.normalized()
 
 
-func pick_closest_handle(viewport_camera:Camera3D, position:Vector2, radius:float)->HandleVertex:
-#	print("pick radius ", radius)
+func pick_closest_handle(origin:Vector3, dir:Vector3, viewport_camera:Camera3D, radius:float)->HandleVertex:
+	#print("pick_closest_handle pick radius ", radius)
 	var best_dist:float = INF
 	var best_handle:HandleVertex = null
 	
-	var origin:Vector3 = viewport_camera.project_ray_origin(position)
-	var dir:Vector3 = viewport_camera.project_ray_normal(position)
+	#var origin:Vector3 = viewport_camera.project_ray_origin(position)
+	#var dir:Vector3 = viewport_camera.project_ray_normal(position)
+	var pick_ray_screen_pos:Vector2 = viewport_camera.unproject_position(origin)
+#	print("pick_ray_screen_pos ", pick_ray_screen_pos)
+
+#	print("radius ", radius)
 	
-	for h:HandleVertex in handles:
+	for handle:HandleVertex in handles:
+#		print("Checking handle ", handle.vertex_index)
 #		var h_world_pos:Vector3 = blocks_root.global_transform * h.position
-		var h_world_pos:Vector3 = h.position
-		var h_screen_pos:Vector2 = viewport_camera.unproject_position(h_world_pos)
-		if position.distance_squared_to(h_screen_pos) > radius * radius:
+		var handle_world_pos:Vector3 = handle.position
+		var handle_screen_pos:Vector2 = viewport_camera.unproject_position(handle_world_pos)
+		#print("handle_screen_pos ", handle_screen_pos)
+		#print("pick_ray_screen_pos.distance_to(handle_screen_pos) ", pick_ray_screen_pos.distance_to(handle_screen_pos))
+		if pick_ray_screen_pos.distance_squared_to(handle_screen_pos) > radius * radius:
 			#Failed handle radius test
 			continue
+		#print("dis to ray check")
 		
-		if !MathUtil.point_in_camera_frustum(h_world_pos, viewport_camera):
+		if !MathUtil.point_in_camera_frustum(handle_world_pos, viewport_camera):
 			continue
+		#print("frustum check")
 		
-		var offset:Vector3 = h_world_pos - origin
+		var offset:Vector3 = handle_world_pos - origin
 		var parallel:Vector3 = offset.project(dir)
 		var dist = parallel.dot(dir)
-		if dist <= 0:
-			#Behind camera
-			continue
+		#if dist <= 0:
+			## Behind camera
+			#continue
 		
-		#print("h pos %s ray orig %s ray dir %s offset %s para %s dist %s perp %s" % [h.position, ray_origin, ray_dir, offset, parallel, dist, perp])
+		#print("h pos %s ray orig %s ray dir %s offset %s para %s dist %s" % [handle.position, origin, dir, offset, parallel, dist])
+		# Skip any offsets who's parallel portion lies further out than the best projection
 		if dist >= best_dist:
+			#print("skip")
 			continue
 		
+		#print("keep ", dist)
 		best_dist = dist
-		best_handle = h
+		best_handle = handle
 
 	return best_handle
+	
+
+#func pick_closest_handle(viewport_camera:Camera3D, position:Vector2, radius:float)->HandleVertex:
+##	print("pick radius ", radius)
+	#var best_dist:float = INF
+	#var best_handle:HandleVertex = null
+	#
+	#var origin:Vector3 = viewport_camera.project_ray_origin(position)
+	#var dir:Vector3 = viewport_camera.project_ray_normal(position)
+	#
+	#for h:HandleVertex in handles:
+##		var h_world_pos:Vector3 = blocks_root.global_transform * h.position
+		#var h_world_pos:Vector3 = h.position
+		#var h_screen_pos:Vector2 = viewport_camera.unproject_position(h_world_pos)
+		#if position.distance_squared_to(h_screen_pos) > radius * radius:
+			##Failed handle radius test
+			#continue
+		#
+		#if !MathUtil.point_in_camera_frustum(h_world_pos, viewport_camera):
+			#continue
+		#
+		#var offset:Vector3 = h_world_pos - origin
+		#var parallel:Vector3 = offset.project(dir)
+		#var dist = parallel.dot(dir)
+		#if dist <= 0:
+			##Behind camera
+			#continue
+		#
+		##print("h pos %s ray orig %s ray dir %s offset %s para %s dist %s perp %s" % [h.position, ray_origin, ray_dir, offset, parallel, dist, perp])
+		#if dist >= best_dist:
+			#continue
+		#
+		#best_dist = dist
+		#best_handle = h
+#
+	#return best_handle	
 
 func active_node_changed():
 	setup_tool()
@@ -246,7 +294,7 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 	var xform_basis:Basis = calc_gizmo_basis(average_normal, active_block, viewport_camera, settings.transform_space)
 	
 
-	if gizmo_translate:
+	if gizmo_translate && false:
 		var pick_result:GizmoTranslate.IntersectResult = gizmo_translate.pick_gizmo_component(origin, dir, viewport_camera)
 		if pick_result:
 #			print("Gizmo hit ", part_res.part)
@@ -296,20 +344,28 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 
 			return
 
-	if e.alt_pressed:
-		move_constraint = MoveConstraint.Type.AXIS_Y
-	else:
-		move_constraint = MoveConstraint.Type.PLANE_XZ
+	#if e.alt_pressed:
+		#move_constraint = MoveConstraint.Type.AXIS_Y
+	#else:
+		#move_constraint = MoveConstraint.Type.PLANE_XZ
 		
-	var handle:HandleVertex = pick_closest_handle(viewport_camera, drag_mouse_start_pos, builder.handle_screen_radius)
+	# Check viewplane handle
+	#print("think handle")
+	var handle:HandleVertex = pick_closest_handle(origin, dir, viewport_camera, builder.handle_screen_radius)
 
 	if handle:
-		#drag_handle = handle
+		print("moving handle")
+		move_constraint = MoveConstraint.Type.NONE
+		
 		drag_handle_start_pos = handle.position
 		drag_home_block = handle.block_path
 		tool_state = ToolState.DRAGGING
 
-		drag_start_pos = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
+		#drag_start_pos = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
+		drag_start_pos = drag_handle_start_pos
+
+		print("start drag_handle_start_pos ", drag_handle_start_pos)
+		print("start  drag_start_pos ", drag_start_pos)
 
 		cmd_move_vertex = CommandMoveVertices.new()
 		cmd_move_vertex.builder = builder
@@ -330,7 +386,7 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 			
 	else:
 		if e.ctrl_pressed:
-			#Add vertex under cursor
+			# Add vertex under cursor
 			var pick_origin:Vector3 = viewport_camera.project_ray_origin(e.position)
 			var pick_dir:Vector3 = viewport_camera.project_ray_normal(e.position)
 			var result:IntersectResults = builder.intersect_ray_closest_selected_only(pick_origin, pick_dir)
@@ -472,7 +528,10 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			else:
 				if tool_state == ToolState.READY:
 					#print("cmd select")
-					var handle:HandleVertex = pick_closest_handle(viewport_camera, drag_mouse_start_pos, builder.handle_screen_radius)
+					var origin:Vector3 = viewport_camera.project_ray_origin(e.position)
+					var dir:Vector3 = viewport_camera.project_ray_normal(e.position)
+	
+					var handle:HandleVertex = pick_closest_handle(origin, dir, viewport_camera, builder.handle_screen_radius)
 
 					var cmd:CommandSelectVertices = CommandSelectVertices.new()
 					cmd.builder = builder

@@ -51,7 +51,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 		
 	elif event is InputEventMouseMotion:
 		var e:InputEventMouseMotion = event
-		mouse_hover_pos = e.position		
+		mouse_hover_pos = e.position
 		return false
 		
 	return false
@@ -123,6 +123,7 @@ func constrain_point(move_constraint:MoveConstraint.Type, point:Vector3, gizmo_o
 
 	return point
 
+## @deprecated
 func constrained_pick_target(move_constraint:MoveConstraint.Type, pick_ray_origin:Vector3, pick_ray_dir:Vector3, gizmo_origin:Vector3, xform_basis:Basis, viewport_camera:Camera3D):
 	var drag_to:Vector3
 	match move_constraint:
@@ -139,6 +140,9 @@ func constrained_pick_target(move_constraint:MoveConstraint.Type, pick_ray_origi
 		MoveConstraint.Type.PLANE_YZ:
 			drag_to = MathUtil.intersect_plane(pick_ray_origin, pick_ray_dir, gizmo_origin, xform_basis.x)
 		MoveConstraint.Type.PLANE_VIEWPORT:
+			drag_to = MathUtil.intersect_plane(pick_ray_origin, pick_ray_dir, gizmo_origin, viewport_camera.global_transform.basis.z)
+		MoveConstraint.Type.NONE:
+			# If point not constrained, move parallel to viewport
 			drag_to = MathUtil.intersect_plane(pick_ray_origin, pick_ray_dir, gizmo_origin, viewport_camera.global_transform.basis.z)
 
 	return drag_to
