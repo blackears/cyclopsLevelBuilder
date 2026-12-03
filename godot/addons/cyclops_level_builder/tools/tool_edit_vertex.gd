@@ -227,40 +227,6 @@ func pick_closest_handle(origin:Vector3, dir:Vector3, viewport_camera:Camera3D, 
 	return best_handle
 	
 
-#func pick_closest_handle(viewport_camera:Camera3D, position:Vector2, radius:float)->HandleVertex:
-##	print("pick radius ", radius)
-	#var best_dist:float = INF
-	#var best_handle:HandleVertex = null
-	#
-	#var origin:Vector3 = viewport_camera.project_ray_origin(position)
-	#var dir:Vector3 = viewport_camera.project_ray_normal(position)
-	#
-	#for h:HandleVertex in handles:
-##		var h_world_pos:Vector3 = blocks_root.global_transform * h.position
-		#var h_world_pos:Vector3 = h.position
-		#var h_screen_pos:Vector2 = viewport_camera.unproject_position(h_world_pos)
-		#if position.distance_squared_to(h_screen_pos) > radius * radius:
-			##Failed handle radius test
-			#continue
-		#
-		#if !MathUtil.point_in_camera_frustum(h_world_pos, viewport_camera):
-			#continue
-		#
-		#var offset:Vector3 = h_world_pos - origin
-		#var parallel:Vector3 = offset.project(dir)
-		#var dist = parallel.dot(dir)
-		#if dist <= 0:
-			##Behind camera
-			#continue
-		#
-		##print("h pos %s ray orig %s ray dir %s offset %s para %s dist %s perp %s" % [h.position, ray_origin, ray_dir, offset, parallel, dist, perp])
-		#if dist >= best_dist:
-			#continue
-		#
-		#best_dist = dist
-		#best_handle = h
-#
-	#return best_handle	
 
 func active_node_changed():
 	setup_tool()
@@ -294,7 +260,7 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 	var xform_basis:Basis = calc_gizmo_basis(average_normal, active_block, viewport_camera, settings.transform_space)
 	
 
-	if gizmo_translate && false:
+	if gizmo_translate:
 		var pick_result:GizmoTranslate.IntersectResult = gizmo_translate.pick_gizmo_component(origin, dir, viewport_camera)
 		if pick_result:
 #			print("Gizmo hit ", part_res.part)
@@ -354,7 +320,7 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 	var handle:HandleVertex = pick_closest_handle(origin, dir, viewport_camera, builder.handle_screen_radius)
 
 	if handle:
-		print("moving handle")
+#		print("moving handle")
 		move_constraint = MoveConstraint.Type.NONE
 		
 		drag_handle_start_pos = handle.position
@@ -364,8 +330,8 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 		#drag_start_pos = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
 		drag_start_pos = drag_handle_start_pos
 
-		print("start drag_handle_start_pos ", drag_handle_start_pos)
-		print("start  drag_start_pos ", drag_start_pos)
+		#print("start drag_handle_start_pos ", drag_handle_start_pos)
+		#print("start  drag_start_pos ", drag_start_pos)
 
 		cmd_move_vertex = CommandMoveVertices.new()
 		cmd_move_vertex.builder = builder

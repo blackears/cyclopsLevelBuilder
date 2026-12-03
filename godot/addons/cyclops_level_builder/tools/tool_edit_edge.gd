@@ -36,6 +36,7 @@ var tool_state:ToolState = ToolState.NONE
 var drag_mouse_start_pos:Vector2
 var drag_handle_start_pos:Vector3
 var drag_start_pos:Vector3
+var edge_midpoint:Vector3
 
 #enum MoveConstraint { NONE, AXIS_X, AXIS_Y, AXIS_Z, PLANE_XY, PLANE_XZ, PLANE_YZ, PLANE_VIEWPORT }
 var move_constraint:MoveConstraint.Type = MoveConstraint.Type.NONE
@@ -48,6 +49,7 @@ var cmd_move_edge:CommandMoveEdges
 class PickHandleResult extends RefCounted:
 	var handle:HandleEdge
 	var position:Vector3
+	var edge_midpoint:Vector3
 	
 	
 var settings:ToolEditEdgeSettings = ToolEditEdgeSettings.new()
@@ -103,7 +105,6 @@ func draw_gizmo(viewport_camera:Camera3D):
 	else:
 		origin /= count
 		builder.viewport_3d_manager.set_custom_gizmo(gizmo_translate)
-#		gizmo_translate.global_transform.origin = origin
 		var active_block:Node3D = builder.get_active_block()
 		
 		gizmo_translate.global_basis = calc_gizmo_basis(average_normal, active_block, viewport_camera, settings.transform_space)
@@ -116,7 +117,6 @@ func _draw_tool(viewport_camera:Camera3D):
 	builder.viewport_3d_manager.clear_tool_display()
 
 	if tool_state == ToolState.DRAG_SELECTION:
-		#global_scene.draw_screen_rect(viewport_camera, drag_select_start_pos, drag_select_to_pos, global_scene.selection_rect_material)
 		builder.viewport_3d_manager.draw_screen_rect(viewport_camera, drag_select_start_pos, drag_select_to_pos, global_scene.selection_rect_material)
 
 	var vert_list_unselected:PackedVector3Array
@@ -153,10 +153,8 @@ func _draw_tool(viewport_camera:Camera3D):
 			line_list_unselected.append(p0)
 			line_list_unselected.append(p1)
 		
-#		builder.viewport_3d_manager.draw_vertex((p0 + p1) / 2, pick_vertex_material(global_scene, e.selected, active))
 		builder.viewport_3d_manager.draw_line(p0, p1, pick_material(global_scene, e.selected, active))
-#		global_scene.draw_vertex((p0 + p1) / 2, pick_vertex_material(global_scene, e.selected, active))
-#		global_scene.draw_line(p0, p1, pick_material(global_scene, e.selected, active))
+
 	builder.viewport_3d_manager.draw_vertices(vert_list_active, global_scene.vertex_active_material)
 	builder.viewport_3d_manager.draw_vertices(vert_list_selected, global_scene.vertex_selected_material)
 	builder.viewport_3d_manager.draw_vertices(vert_list_unselected, global_scene.vertex_unselected_material)
@@ -201,21 +199,23 @@ func setup_tool():
 	average_normal = average_normal.normalized()
 	#print("setup_tool handles.size() ", handles.size())
 	
-func pick_closest_handle(viewport_camera:Camera3D, position:Vector2, radius:float)->PickHandleResult:
+func pick_closest_handle(origin:Vector3, dir:Vector3, viewport_camera:Camera3D, radius:float)->PickHandleResult:
 	var best_dist:float = INF
 	var best_handle:HandleEdge = null
 	var best_pick_position:Vector3
+	var best_edge_midpoint:Vector3
 	
-	var pick_origin:Vector3 = viewport_camera.project_ray_origin(position)
-	var pick_dir:Vector3 = viewport_camera.project_ray_normal(position)
+	#var pick_origin:Vector3 = viewport_camera.project_ray_origin(position)
+	#var pick_dir:Vector3 = viewport_camera.project_ray_normal(position)
+	var pick_ray_screen_pos:Vector2 = viewport_camera.unproject_position(origin)
 
 	#print("pick_closest_handle")
-	for h:HandleEdge in handles:
-		var block:CyclopsBlock = builder.get_node(h.block_path)
+	for handle:HandleEdge in handles:
+		var block:CyclopsBlock = builder.get_node(handle.block_path)
 		var ctl_mesh:ConvexVolume = block.control_mesh
-		if ctl_mesh.edges.size() <= h.edge_index:
+		if ctl_mesh.edges.size() <= handle.edge_index:
 			continue
-		var edge:ConvexVolume.EdgeInfo = ctl_mesh.edges[h.edge_index]
+		var edge:ConvexVolume.EdgeInfo = ctl_mesh.edges[handle.edge_index]
 
 		var p0 = ctl_mesh.vertices[edge.start_index].point
 		var p1 = ctl_mesh.vertices[edge.end_index].point
@@ -224,9 +224,9 @@ func pick_closest_handle(viewport_camera:Camera3D, position:Vector2, radius:floa
 		
 		#
 		#var dist_to_seg_2d_sq = MathUtil.dist_to_segment_squared_2d(position, p0_screen, p1_screen)
-		var point_on_seg:Vector3 = MathUtil.closest_point_on_segment(pick_origin, pick_dir, p0_world, p1_world)
+		var point_on_seg:Vector3 = MathUtil.closest_point_on_segment(origin, dir, p0_world, p1_world)
 		var point_on_screen:Vector2 = viewport_camera.unproject_position(point_on_seg)
-		var dist_to_seg_2d_sq = point_on_screen.distance_squared_to(position)
+		var dist_to_seg_2d_sq = point_on_screen.distance_squared_to(pick_ray_screen_pos)
 		
 		#MathUtil.dist_to_segment_squared_2d(position, p0_screen, p1_screen)
 		
@@ -242,24 +242,33 @@ func pick_closest_handle(viewport_camera:Camera3D, position:Vector2, radius:floa
 
 #		viewport_camera.global_transform * viewport_camera.projection
 		
-		var offset:Vector3 = point_on_seg - pick_origin
-		var parallel:Vector3 = offset.project(pick_dir)
-		var dist = parallel.dot(pick_dir)
+		var offset:Vector3 = point_on_seg - origin
+		var parallel:Vector3 = offset.project(dir)
+		var dist = parallel.dot(dir)
 		#print("offset ", offset)
 		#print("parallel ", parallel)
 		#print("dist ", dist)
-		if dist <= 0:
-			#Behind camera
-			continue
+		#if dist <= 0:
+			##Behind camera
+			#continue
 		
 		#print("best_dist ", best_dist)
 		#print("h pos %s ray orig %s ray dir %s offset %s para %s dist %s" % [str(h.position), pick_origin, pick_dir, offset, parallel, dist])
 		if dist >= best_dist:
 			continue
 		
+		#print("--berst")
+		#print("p0 ", p0)
+		#print("p1 ", p1)
+		#print("p0_world ", p0_world)
+		#print("p1_world ", p1_world)
+		#print("edge.get_midpoint() ", edge.get_midpoint())
+		#print("block.global_transform * edge.get_midpoint() ", block.global_transform * edge.get_midpoint())
+		
 		best_pick_position = point_on_seg
 		best_dist = dist
-		best_handle = h
+		best_handle = handle
+		best_edge_midpoint = block.global_transform * edge.get_midpoint()
 		#print("best_handle ", best_handle)
 	
 	#print("bar")
@@ -270,6 +279,7 @@ func pick_closest_handle(viewport_camera:Camera3D, position:Vector2, radius:floa
 	var result:PickHandleResult = PickHandleResult.new()
 	result.handle = best_handle
 	result.position = best_pick_position
+	result.edge_midpoint = best_edge_midpoint
 	#print("result ", result)
 	return result
 
@@ -363,31 +373,37 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 	#else:
 		#move_constraint = MoveConstraint.Type.PLANE_XZ
 		#
-	#var res:PickHandleResult = pick_closest_handle(viewport_camera, drag_mouse_start_pos, builder.handle_screen_radius)
-#
-	#if res:
-		#var handle:HandleEdge = res.handle
-		#drag_handle_start_pos = res.position
+	var pick_result:PickHandleResult = pick_closest_handle(origin, dir, viewport_camera, builder.handle_screen_radius)
+
+	if pick_result:
+		var handle:HandleEdge = pick_result.handle
+		drag_handle_start_pos = pick_result.edge_midpoint
+		tool_state = ToolState.DRAGGING
+		move_constraint = MoveConstraint.Type.NONE
+		#print("drag habdle start pos ", drag_handle_start_pos)
+		
 		#drag_start_pos = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
-		#tool_state = ToolState.DRAGGING
-		##print("drag habdle start pos ", drag_handle_start_pos)
-#
-		#cmd_move_edge = CommandMoveEdges.new()
-		#cmd_move_edge.builder = builder
-#
-		#var handle_block:CyclopsBlock = builder.get_node(handle.block_path)
-		#if handle_block.control_mesh.edges[handle.edge_index].selected:
-			#var sel_blocks:Array[CyclopsBlock] = builder.get_selected_blocks()
-			#for block in sel_blocks:
-				#var vol:ConvexVolume = block.control_mesh
-				#for e_idx in vol.edges.size():
-					#var edge:ConvexVolume.EdgeInfo = vol.edges[e_idx]
-					#if edge.selected:
-						#cmd_move_edge.add_edge(block.get_path(), e_idx)
-		#else:
-			#cmd_move_edge.add_edge(handle.block_path, handle.edge_index)
-			#
-		#return
+		drag_start_pos = pick_result.position
+
+		#print("drag_handle_start_pos ", drag_handle_start_pos)
+		#print("drag_start_pos ", drag_start_pos)
+
+		cmd_move_edge = CommandMoveEdges.new()
+		cmd_move_edge.builder = builder
+
+		var handle_block:CyclopsBlock = builder.get_node(handle.block_path)
+		if handle_block.control_mesh.edges[handle.edge_index].selected:
+			var sel_blocks:Array[CyclopsBlock] = builder.get_selected_blocks()
+			for block in sel_blocks:
+				var vol:ConvexVolume = block.control_mesh
+				for e_idx in vol.edges.size():
+					var edge:ConvexVolume.EdgeInfo = vol.edges[e_idx]
+					if edge.selected:
+						cmd_move_edge.add_edge(block.get_path(), e_idx)
+		else:
+			cmd_move_edge.add_edge(handle.block_path, handle.edge_index)
+			
+		return
 	
 	#Drag selection rectangle
 	tool_state = ToolState.DRAG_SELECTION
@@ -504,6 +520,9 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 #				print("bn up: state %s" % tool_state)
 				if tool_state == ToolState.READY:
 					#print("cmd select")
+					var origin:Vector3 = viewport_camera.project_ray_origin(e.position)
+					var dir:Vector3 = viewport_camera.project_ray_normal(e.position)
+					
 					var cmd:CommandSelectEdges = CommandSelectEdges.new()
 					cmd.builder = builder
 					
@@ -514,7 +533,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 					cmd.selection_type = Selection.choose_type(e.shift_pressed, e.ctrl_pressed)
 
 					#print("handles.size() ", handles.size())
-					var res:PickHandleResult = pick_closest_handle(viewport_camera, e.position, builder.handle_screen_radius)
+					var res:PickHandleResult = pick_closest_handle(origin, dir, viewport_camera, builder.handle_screen_radius)
 					if res:
 						var handle:HandleEdge = res.handle
 
@@ -649,13 +668,12 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			#print("drag_handle_start_pos ", drag_handle_start_pos)
 			#print("drag_start_pos ", drag_start_pos)
 			if builder.snapping_enabled:
-#				offset = builder.get_snapping_manager().snap_point(offset, SnappingQuery.new(viewport_camera))
 				#print("start drag_to ", drag_to)
 				drag_to = snap_drag_to(drag_handle_start_pos, drag_start_pos, drag_to, viewport_camera)
 				#print("--after snap drag_to ", drag_to)
+				#print("--after move_constraint ", move_constraint)
 				drag_to = constrain_point(move_constraint, drag_to, drag_handle_start_pos, xform_basis, viewport_camera)
 				#print("--after constrain drag_to ", drag_to)
-				#drag_to += drag_start_pos - drag_handle_start_pos
 
 				offset = drag_to - drag_handle_start_pos
 			
@@ -669,5 +687,5 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 		elif tool_state == ToolState.DRAG_SELECTION:
 			drag_select_to_pos = e.position
 			return true
-					
+			
 	return false
