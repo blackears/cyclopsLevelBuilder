@@ -260,7 +260,7 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 	var xform_basis:Basis = calc_gizmo_basis(average_normal, active_block, viewport_camera, settings.transform_space)
 	
 
-	if gizmo_translate:
+	if gizmo_translate && gizmo_translate.is_inside_tree():
 		var pick_result:GizmoTranslate.IntersectResult = gizmo_translate.pick_gizmo_component(origin, dir, viewport_camera)
 		if pick_result:
 #			print("Gizmo hit ", part_res.part)

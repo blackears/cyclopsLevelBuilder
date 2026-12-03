@@ -315,7 +315,7 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 	var xform_basis:Basis = calc_gizmo_basis(average_normal, active_block, viewport_camera, settings.transform_space)
 
 	# First check for intersection with translation gizmo
-	if gizmo_translate:
+	if gizmo_translate && gizmo_translate.is_inside_tree():
 	
 		#var origin:Vector3 = viewport_camera.project_ray_origin(e.position)
 		#var dir:Vector3 = viewport_camera.project_ray_normal(e.position)

@@ -40,7 +40,7 @@ var drag_start_pos:Vector3
 #enum MoveConstraint { NONE, AXIS_X, AXIS_Y, AXIS_Z, PLANE_XY, PLANE_XZ, PLANE_YZ, PLANE_VIEWPORT }
 var move_constraint:MoveConstraint.Type = MoveConstraint.Type.NONE
 
-var gizmo_translate:Node3D
+var gizmo_translate:GizmoTranslate
 
 var cmd_move_face:CommandMoveFaces
 
@@ -300,7 +300,7 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 	var active_block:Node3D = builder.get_active_block()
 	var xform_basis:Basis = calc_gizmo_basis(average_normal, active_block, viewport_camera, settings.transform_space)
 
-	if gizmo_translate:
+	if gizmo_translate && gizmo_translate.is_inside_tree():
 	
 		var pick_result:GizmoTranslate.IntersectResult = gizmo_translate.pick_gizmo_component(origin, dir, viewport_camera)
 		if pick_result:
@@ -388,7 +388,8 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 	tool_state = ToolState.DRAG_SELECTION
 	drag_select_start_pos = e.position
 	drag_select_to_pos = e.position
-	
+
+
 func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:	
 	var gui_result = super._gui_input(viewport_camera, event)
 	if gui_result:
@@ -494,6 +495,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			else:
 #				print("bn up: state %s" % tool_state)
 				if tool_state == ToolState.READY:
+					
 					#print("cmd select")
 					var origin:Vector3 = viewport_camera.project_ray_origin(e.position)
 					var dir:Vector3 = viewport_camera.project_ray_normal(e.position)
@@ -518,7 +520,6 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 					if cmd.will_change_anything():
 						var undo:EditorUndoRedoManager = builder.get_undo_redo()
 						cmd.add_to_undo_manager(undo)
-					
 					
 					tool_state = ToolState.NONE
 					setup_tool()
