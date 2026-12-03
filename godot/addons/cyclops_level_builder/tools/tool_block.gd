@@ -323,9 +323,9 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			#print("block_drag_cur %s" % block_drag_cur)
 			if builder.snapping_enabled:
 #				block_drag_cur = builder.get_snapping_manager().snap_point(block_drag_cur, SnappingQuery.new(viewport_camera))
-				print("<1> block_drag_p0 ", block_drag_p0, " block_drag_cur ", block_drag_cur)
+				#print("<1> block_drag_p0 ", block_drag_p0, " block_drag_cur ", block_drag_cur)
 				block_drag_cur = snap_drag_to(block_drag_p0, block_drag_p0, block_drag_cur, viewport_camera)
-				print("--snapped ", block_drag_cur)
+				#print("--snapped ", block_drag_cur)
 
 			#print("block_drag_cur snapped %s" % block_drag_cur)
 			
@@ -371,7 +371,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 		
 			return true
 	
-	return super._gui_input(viewport_camera, event)		
+	return super._gui_input(viewport_camera, event)
 
 
 func _activate(tool_owner:Node):

@@ -917,7 +917,7 @@ face_vertex_data = {
 
 [sub_resource type="Resource" id="Resource_0xei4"]
 script = ExtResource("2_n4fcx")
-data = PackedByteArray("AAAAAAAAAAAAAQAA")
+data = PackedByteArray("AAAAAAAAAAAAAAAA")
 
 [sub_resource type="Resource" id="Resource_g3sfd"]
 script = ExtResource("2_n4fcx")
@@ -925,7 +925,7 @@ data = PackedByteArray("AAAAAAAAAAAAAAAA")
 
 [sub_resource type="Resource" id="Resource_oslk5"]
 script = ExtResource("2_n4fcx")
-data = PackedByteArray("AAAAAQAA")
+data = PackedByteArray("AAAAAAAA")
 
 [sub_resource type="Resource" id="Resource_mnoux"]
 script = ExtResource("2_n4fcx")
@@ -970,7 +970,7 @@ stride = 4
 
 [sub_resource type="Resource" id="Resource_waaqf"]
 script = ExtResource("4_mip3e")
-data = PackedFloat32Array(19, -2, 12, -2, 12, 0, 19, 0, 19, 0, 12, 0, 12, -2, 19, -2, 4, 12, 4, 19, 1, 19, 1, 12, 4, 0, 4, -2, 1, -2, 1, 0, 4, 19, 4, 12, 1, 12, 1, 19, 4, -2, 4, 0, 1, 0, 1, -2)
+data = PackedFloat32Array(35.317444, 16.951994, 37.056633, 23.296148, 38.869247, 24.141384, 37.13006, 17.79723, 41.116837, 17.79723, 42.856026, 24.141384, 41.04341, 23.296148, 39.304222, 16.951994, -35.867783, 37.056633, -26.565302, 35.317444, -27.55208, 39.304222, -36.85456, 41.04341, -35.867783, 24.141384, -35.867783, 23.296148, -36.85456, 23.296148, -36.85456, 24.141384, -26.565302, 37.13006, -35.867783, 38.869247, -36.85456, 42.856026, -27.55208, 41.116837, -26.565302, 16.951994, -26.565302, 17.79723, -27.55208, 17.79723, -27.55208, 16.951994)
 data_type = 5
 stride = 2
 
@@ -988,7 +988,7 @@ stride = 3
 
 [sub_resource type="Resource" id="Resource_ay27a"]
 script = ExtResource("2_n4fcx")
-data = PackedByteArray("AAEAAAAAAAA=")
+data = PackedByteArray("AAAAAAEAAAA=")
 
 [sub_resource type="Resource" id="Resource_ocxvr"]
 script = ExtResource("5_ybjck")
@@ -996,7 +996,7 @@ num_vertices = 8
 num_edges = 12
 num_faces = 6
 num_face_vertices = 24
-active_vertex = 1
+active_vertex = 4
 active_edge = 9
 active_face = 3
 active_face_vertex = -1
@@ -1079,6 +1079,6 @@ mesh_vector_data = SubResource("Resource_wl23d")
 materials = Array[Material]([ExtResource("10_pe2yx")])
 
 [node name="Block_5" type="Node3D" parent="." unique_id=1394475482]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -19)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, -1, -19)
 script = ExtResource("1_fg2s4")
 mesh_vector_data = SubResource("Resource_ocxvr")

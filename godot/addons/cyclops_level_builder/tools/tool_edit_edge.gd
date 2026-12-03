@@ -207,7 +207,7 @@ func pick_closest_handle(pick_origin:Vector3, pick_dir:Vector3, viewport_camera:
 	
 	#var pick_origin:Vector3 = viewport_camera.project_ray_origin(position)
 	#var pick_dir:Vector3 = viewport_camera.project_ray_normal(position)
-	var pick_ray_screen_pos:Vector2 = viewport_camera.unproject_position(pick_origin)
+	var pick_ray_screen_pos:Vector2 = viewport_camera.unproject_position(pick_origin + pick_dir)
 
 	#print("pick_closest_handle")
 	for handle:HandleEdge in handles:

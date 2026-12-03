@@ -179,18 +179,13 @@ func setup_tool():
 		average_normal = average_normal.normalized()
 
 
-func pick_closest_handle(origin:Vector3, dir:Vector3, viewport_camera:Camera3D, radius:float)->HandleVertex:
+func pick_closest_handle(pick_origin:Vector3, pick_dir:Vector3, viewport_camera:Camera3D, radius:float)->HandleVertex:
 	#print("pick_closest_handle pick radius ", radius)
 	var best_dist:float = INF
 	var best_handle:HandleVertex = null
 	
-	#var origin:Vector3 = viewport_camera.project_ray_origin(position)
-	#var dir:Vector3 = viewport_camera.project_ray_normal(position)
-	var pick_ray_screen_pos:Vector2 = viewport_camera.unproject_position(origin)
+	var pick_ray_screen_pos:Vector2 = viewport_camera.unproject_position(pick_origin + pick_dir)
 #	print("pick_ray_screen_pos ", pick_ray_screen_pos)
-
-#	print("radius ", radius)
-	
 	for handle:HandleVertex in handles:
 #		print("Checking handle ", handle.vertex_index)
 #		var h_world_pos:Vector3 = blocks_root.global_transform * h.position
@@ -207,9 +202,9 @@ func pick_closest_handle(origin:Vector3, dir:Vector3, viewport_camera:Camera3D, 
 			continue
 		#print("frustum check")
 		
-		var offset:Vector3 = handle_world_pos - origin
-		var parallel:Vector3 = offset.project(dir)
-		var dist = parallel.dot(dir)
+		var offset:Vector3 = handle_world_pos - pick_origin
+		var parallel:Vector3 = offset.project(pick_dir)
+		var dist = parallel.dot(pick_dir)
 		#if dist <= 0:
 			## Behind camera
 			#continue
@@ -283,8 +278,8 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 			#drag_start_pos = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
 			drag_start_pos = constrain_point(move_constraint, pick_result.pos_world, drag_handle_start_pos, xform_basis, viewport_camera)
 
-			print("start drag_handle_start_pos ", drag_handle_start_pos)
-			print("start  drag_start_pos ", drag_start_pos)
+			#print("start drag_handle_start_pos ", drag_handle_start_pos)
+			#print("start  drag_start_pos ", drag_start_pos)
 
 	#		print("res obj %s" % result.object.get_path())
 			var sel_blocks:Array[CyclopsBlock] = builder.get_selected_blocks()
@@ -428,7 +423,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 					var undo:EditorUndoRedoManager = builder.get_undo_redo()
 
 					cmd.add_to_undo_manager(undo)
-								
+		
 		elif e.keycode == KEY_G:
 			
 			if e.is_pressed() && tool_state == ToolState.NONE:
@@ -649,11 +644,11 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			var offset:Vector3 = drag_to - drag_start_pos
 
 			if builder.snapping_enabled:
-				print("start drag_to ", drag_to)
+				#print("start drag_to ", drag_to)
 				drag_to = snap_drag_to(drag_handle_start_pos, drag_start_pos, drag_to, viewport_camera)
-				print("--after snap drag_to ", drag_to)
+				#print("--after snap drag_to ", drag_to)
 				drag_to = constrain_point(move_constraint, drag_to, drag_handle_start_pos, xform_basis, viewport_camera)
-				print("--after constrain drag_to ", drag_to)
+				#print("--after constrain drag_to ", drag_to)
 
 				offset = drag_to - drag_handle_start_pos
 			

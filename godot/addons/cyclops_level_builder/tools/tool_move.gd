@@ -148,8 +148,9 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 
 	move_constraint = MoveConstraint.Type.NONE
 
+	# Move with gizmo
 	if gizmo_translate:
-		var part_res:GizmoTranslate.IntersectResult = gizmo_translate.intersect(origin, dir, viewport_camera)
+		var part_res:GizmoTranslate.IntersectResult = gizmo_translate.pick_gizmo_component(origin, dir, viewport_camera)
 		if part_res:
 			#print("Gizmo hit ", part_res.part)
 			match part_res.part:
@@ -189,11 +190,11 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 			return
 
 
+	# Move body
 	var result:IntersectResults = builder.intersect_ray_closest(origin, dir)
 #	print("result %s" % result)
 	
 	if result:
-
 		if e.alt_pressed:
 			move_constraint = MoveConstraint.Type.AXIS_Y
 		else:
