@@ -128,6 +128,8 @@ func _draw_tool(viewport_camera:Camera3D):
 			
 		var block:CyclopsBlock = builder.get_node(h.block_path)
 		var f:ConvexVolume.FaceInfo = block.control_mesh.faces[h.face_index]
+		
+		h.p_center = block.global_transform * f.get_centroid()
 
 		var active:bool = block.control_mesh.active_face == h.face_index
 #		global_scene.draw_vertex(h.p_center, pick_vertex_material(global_scene, f.selected, active))
@@ -167,7 +169,6 @@ func _draw_tool(viewport_camera:Camera3D):
 	
 func setup_tool():
 	handles = []
-	#print("setup_tool")
 	
 	var sel_blocks:Array[CyclopsBlock] = builder.get_selected_blocks()
 	average_normal = Vector3.ZERO
