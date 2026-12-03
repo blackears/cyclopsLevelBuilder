@@ -147,43 +147,44 @@ func constrained_pick_target(move_constraint:MoveConstraint.Type, pick_ray_origi
 
 	return drag_to
 
-func constrain_cursor(move_constraint:MoveConstraint.Type, pick_origin:Vector3, pick_dir:Vector3, drag_start_pos:Vector3, xform_basis:Basis, viewport_camera:Camera3D):
-	var drag_to:Vector3
-	match move_constraint:
-		MoveConstraint.Type.AXIS_X:
-			drag_to = MathUtil.closest_point_on_line(pick_origin, pick_dir, drag_start_pos, xform_basis.x)
-		MoveConstraint.Type.AXIS_Y:
-			drag_to = MathUtil.closest_point_on_line(pick_origin, pick_dir, drag_start_pos, xform_basis.y)
-		MoveConstraint.Type.AXIS_Z:
-			drag_to = MathUtil.closest_point_on_line(pick_origin, pick_dir, drag_start_pos, xform_basis.z)
-		MoveConstraint.Type.PLANE_XY:
-			drag_to = MathUtil.intersect_plane(pick_origin, pick_dir, drag_start_pos, xform_basis.z)
-		MoveConstraint.Type.PLANE_XZ:
-			drag_to = MathUtil.intersect_plane(pick_origin, pick_dir, drag_start_pos, xform_basis.y)
-		MoveConstraint.Type.PLANE_YZ:
-			drag_to = MathUtil.intersect_plane(pick_origin, pick_dir, drag_start_pos, xform_basis.x)
-		MoveConstraint.Type.PLANE_VIEWPORT:
-			drag_to = MathUtil.intersect_plane(pick_origin, pick_dir, drag_start_pos, viewport_camera.global_transform.basis.z)
-
-	# Apply snap
-	if builder.snapping_enabled && builder.snapping_system:
-		drag_to = builder.snapping_system._snap_drag_to(drag_start_pos, drag_start_pos, drag_to, SnappingQuery.new(viewport_camera))
-		
-		# Apply constraint again
-		match move_constraint:
-			MoveConstraint.Type.AXIS_X:
-				drag_to = MathUtil.closest_point_on_line_to_point(drag_to, drag_start_pos, xform_basis.x)
-			MoveConstraint.Type.AXIS_Y:
-				drag_to = MathUtil.closest_point_on_line_to_point(drag_to, drag_start_pos, xform_basis.y)
-			MoveConstraint.Type.AXIS_Z:
-				drag_to = MathUtil.closest_point_on_line_to_point(drag_to, drag_start_pos, xform_basis.z)
-			MoveConstraint.Type.PLANE_XY:
-				drag_to = MathUtil.closest_point_on_plane(drag_to, drag_start_pos, xform_basis.z)
-			MoveConstraint.Type.PLANE_XZ:
-				drag_to = MathUtil.closest_point_on_plane(drag_to, drag_start_pos, xform_basis.y)
-			MoveConstraint.Type.PLANE_YZ:
-				drag_to = MathUtil.closest_point_on_plane(drag_to, drag_start_pos, xform_basis.x)
-			MoveConstraint.Type.PLANE_VIEWPORT:
-				drag_to = MathUtil.closest_point_on_plane(drag_to, drag_start_pos, viewport_camera.global_transform.basis.z)
-		
-	return drag_to
+## @deprecated
+#func constrain_cursor(move_constraint:MoveConstraint.Type, pick_origin:Vector3, pick_dir:Vector3, drag_start_pos:Vector3, xform_basis:Basis, viewport_camera:Camera3D):
+	#var drag_to:Vector3
+	#match move_constraint:
+		#MoveConstraint.Type.AXIS_X:
+			#drag_to = MathUtil.closest_point_on_line(pick_origin, pick_dir, drag_start_pos, xform_basis.x)
+		#MoveConstraint.Type.AXIS_Y:
+			#drag_to = MathUtil.closest_point_on_line(pick_origin, pick_dir, drag_start_pos, xform_basis.y)
+		#MoveConstraint.Type.AXIS_Z:
+			#drag_to = MathUtil.closest_point_on_line(pick_origin, pick_dir, drag_start_pos, xform_basis.z)
+		#MoveConstraint.Type.PLANE_XY:
+			#drag_to = MathUtil.intersect_plane(pick_origin, pick_dir, drag_start_pos, xform_basis.z)
+		#MoveConstraint.Type.PLANE_XZ:
+			#drag_to = MathUtil.intersect_plane(pick_origin, pick_dir, drag_start_pos, xform_basis.y)
+		#MoveConstraint.Type.PLANE_YZ:
+			#drag_to = MathUtil.intersect_plane(pick_origin, pick_dir, drag_start_pos, xform_basis.x)
+		#MoveConstraint.Type.PLANE_VIEWPORT:
+			#drag_to = MathUtil.intersect_plane(pick_origin, pick_dir, drag_start_pos, viewport_camera.global_transform.basis.z)
+#
+	## Apply snap
+	#if builder.snapping_enabled && builder.snapping_system:
+		#drag_to = builder.snapping_system._snap_drag_to(drag_start_pos, drag_start_pos, drag_to, SnappingQuery.new(viewport_camera))
+		#
+		## Apply constraint again
+		#match move_constraint:
+			#MoveConstraint.Type.AXIS_X:
+				#drag_to = MathUtil.closest_point_on_line_to_point(drag_to, drag_start_pos, xform_basis.x)
+			#MoveConstraint.Type.AXIS_Y:
+				#drag_to = MathUtil.closest_point_on_line_to_point(drag_to, drag_start_pos, xform_basis.y)
+			#MoveConstraint.Type.AXIS_Z:
+				#drag_to = MathUtil.closest_point_on_line_to_point(drag_to, drag_start_pos, xform_basis.z)
+			#MoveConstraint.Type.PLANE_XY:
+				#drag_to = MathUtil.closest_point_on_plane(drag_to, drag_start_pos, xform_basis.z)
+			#MoveConstraint.Type.PLANE_XZ:
+				#drag_to = MathUtil.closest_point_on_plane(drag_to, drag_start_pos, xform_basis.y)
+			#MoveConstraint.Type.PLANE_YZ:
+				#drag_to = MathUtil.closest_point_on_plane(drag_to, drag_start_pos, xform_basis.x)
+			#MoveConstraint.Type.PLANE_VIEWPORT:
+				#drag_to = MathUtil.closest_point_on_plane(drag_to, drag_start_pos, viewport_camera.global_transform.basis.z)
+		#
+	#return drag_to

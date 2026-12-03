@@ -48,6 +48,7 @@ var cmd_move_face:CommandMoveFaces
 class PickHandleResult extends RefCounted:
 	var handle:HandleFace
 	var position:Vector3
+	var face_center:Vector3
 	
 var settings:ToolEditFaceSettings = ToolEditFaceSettings.new()
 
@@ -197,59 +198,72 @@ func setup_tool():
 	
 	average_normal = average_normal.normalized()
 	
-func pick_closest_handle(viewport_camera:Camera3D, position:Vector2, radius:float)->PickHandleResult:
+func pick_closest_handle(pick_origin:Vector3, pick_dir:Vector3, viewport_camera:Camera3D, radius:float)->PickHandleResult:
 	
-	var pick_origin:Vector3 = viewport_camera.project_ray_origin(position)
-	var pick_dir:Vector3 = viewport_camera.project_ray_normal(position)
+	#var pick_origin:Vector3 = viewport_camera.project_ray_origin(position)
+	#var pick_dir:Vector3 = viewport_camera.project_ray_normal(position)
+	var pick_ray_screen_pos:Vector2 = viewport_camera.unproject_position(pick_origin)
 	
 	if builder.display_mode == DisplayMode.Type.MATERIAL || builder.display_mode == DisplayMode.Type.MESH:
 		var result:IntersectResults = builder.intersect_ray_closest_selected_only(pick_origin, pick_dir)
 		if result:
-			for h:HandleFace in handles:
-				if h.block_path == result.object.get_path() && h.face_index == result.face_index:
+			for handle:HandleFace in handles:
+				if handle.block_path == result.object.get_path() && handle.face_index == result.face_index:
+					var block:CyclopsBlock = builder.get_node(handle.block_path)
+					var ctl_mesh:ConvexVolume = block.control_mesh
+					var face:ConvexVolume.FaceInfo = ctl_mesh.faces[handle.face_index]
+					
 					var ret:PickHandleResult = PickHandleResult.new()
-					ret.handle = h
+					ret.handle = handle
 					ret.position = result.get_world_position()
+					ret.face_center = block.global_transform * face.get_centroid()
 					return ret
 					
 	elif builder.display_mode == DisplayMode.Type.WIRE:
 		var best_dist:float = INF
 		var best_handle:HandleFace = null
 		var best_position:Vector3
+		var best_face_center:Vector3
 		
 		
-		for h:HandleFace in handles:
+		for handle:HandleFace in handles:
 #			var h_world_pos:Vector3 = blocks_root.global_transform * h.p_ref
-			var h_world_pos:Vector3 = h.p_center
-			var h_screen_pos:Vector2 = viewport_camera.unproject_position(h_world_pos)
-			if position.distance_squared_to(h_screen_pos) > radius * radius:
+			var handle_world_pos:Vector3 = handle.p_center
+			var handle_screen_pos:Vector2 = viewport_camera.unproject_position(handle_world_pos)
+			if pick_ray_screen_pos.distance_squared_to(handle_screen_pos) > radius * radius:
 				#Failed handle radius test
 				continue
 
-			if !MathUtil.point_in_camera_frustum(h_world_pos, viewport_camera):
+			if !MathUtil.point_in_camera_frustum(handle_world_pos, viewport_camera):
 				continue
 
-			var offset:Vector3 = h_world_pos - pick_origin
+			var offset:Vector3 = handle_world_pos - pick_origin
 			var parallel:Vector3 = offset.project(pick_dir)
 			var dist = parallel.dot(pick_dir)
-			if dist <= 0:
-				#Behind camera
-				continue
+			#if dist <= 0:
+				##Behind camera
+				#continue
 			
 			#print("h pos %s ray orig %s ray dir %s offset %s para %s dist %s perp %s" % [h.position, ray_origin, ray_dir, offset, parallel, dist, perp])
 			if dist >= best_dist:
 				continue
+
+			var block:CyclopsBlock = builder.get_node(handle.block_path)
+			var ctl_mesh:ConvexVolume = block.control_mesh
+			var face:ConvexVolume.FaceInfo = ctl_mesh.faces[handle.face_index]
 			
 			best_dist = dist
-			best_handle = h
-			best_position = h_world_pos
+			best_handle = handle
+			best_position = handle_world_pos
+			best_face_center = block.global_transform * face.get_centroid()
 		
 		var result:PickHandleResult = PickHandleResult.new()
 		result.handle = best_handle
 		result.position = best_position
+		result.face_center = best_face_center
 		return result
 	
-	return null	
+	return null
 	
 
 
@@ -288,10 +302,10 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 
 	if gizmo_translate:
 	
-		var part_res:GizmoTranslate.IntersectResult = gizmo_translate.intersect(origin, dir, viewport_camera)
-		if part_res:
+		var pick_result:GizmoTranslate.IntersectResult = gizmo_translate.pick_gizmo_component(origin, dir, viewport_camera)
+		if pick_result:
 			#print("Gizmo hit ", part_res.part)
-			match part_res.part:
+			match pick_result.part:
 				GizmoTranslate.Part.AXIS_X:
 					move_constraint = MoveConstraint.Type.AXIS_X
 				GizmoTranslate.Part.AXIS_Y:
@@ -305,10 +319,11 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 				GizmoTranslate.Part.PLANE_YZ:
 					move_constraint = MoveConstraint.Type.PLANE_YZ
 		
-			var start_pos:Vector3 = part_res.pos_world
+#			var start_pos:Vector3 = pick_result.pos_world
 
-			drag_handle_start_pos = start_pos
-			drag_start_pos = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
+			drag_handle_start_pos = gizmo_translate.global_position
+#			drag_start_pos = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
+			drag_start_pos = constrain_point(move_constraint, pick_result.pos_world, drag_handle_start_pos, xform_basis, viewport_camera)
 
 	#		print("res obj %s" % result.object.get_path())
 			var sel_blocks:Array[CyclopsBlock] = builder.get_selected_blocks()
@@ -336,17 +351,19 @@ func start_drag(viewport_camera:Camera3D, event:InputEvent):
 		move_constraint = MoveConstraint.Type.PLANE_XZ
 		
 
-	var res:PickHandleResult = pick_closest_handle(viewport_camera, drag_mouse_start_pos, builder.handle_screen_radius)
+	var pick_result:PickHandleResult = pick_closest_handle(origin, dir, viewport_camera, builder.handle_screen_radius)
 
-	if res && res.handle:
+	if pick_result && pick_result.handle:
 		#print("pick handle %s" % res.handle)
 		
-		var handle:HandleFace = res.handle
+		var handle:HandleFace = pick_result.handle
 		#drag_handle = handle
-		drag_handle_start_pos = res.position
-		drag_start_pos = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
+		drag_handle_start_pos = pick_result.face_center
+#		drag_start_pos = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
+		drag_start_pos = pick_result.position
 		#print("drag_handle_start_pos %s" % drag_handle_start_pos)
 		tool_state = ToolState.DRAGGING
+		move_constraint = MoveConstraint.Type.NONE
 
 		cmd_move_face = CommandMoveFaces.new()
 		cmd_move_face.builder = builder
@@ -478,6 +495,8 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 #				print("bn up: state %s" % tool_state)
 				if tool_state == ToolState.READY:
 					#print("cmd select")
+					var origin:Vector3 = viewport_camera.project_ray_origin(e.position)
+					var dir:Vector3 = viewport_camera.project_ray_normal(e.position)
 
 					var cmd:CommandSelectFaces = CommandSelectFaces.new()
 					cmd.builder = builder
@@ -486,7 +505,7 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 					for block in sel_blocks:
 						cmd.add_faces(block.get_path(), [])
 					
-					var res:PickHandleResult = pick_closest_handle(viewport_camera, e.position, builder.handle_screen_radius)
+					var res:PickHandleResult = pick_closest_handle(origin, dir, viewport_camera, builder.handle_screen_radius)
 					if res:
 						var handle:HandleFace = res.handle
 						#print("pick handle %s" % handle)
@@ -601,7 +620,8 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 			var active_block:Node3D = builder.get_active_block()
 			var xform_basis:Basis = calc_gizmo_basis(average_normal, active_block, viewport_camera, settings.transform_space)
 
-			var drag_to:Vector3 = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
+#			var drag_to:Vector3 = constrain_cursor(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
+			var drag_to:Vector3 = constrained_pick_target(move_constraint, origin, dir, drag_handle_start_pos, xform_basis, viewport_camera)
 
 			#var drag_to:Vector3
 			#match move_constraint:
@@ -620,12 +640,17 @@ func _gui_input(viewport_camera:Camera3D, event:InputEvent)->bool:
 				#MoveConstraint.Type.PLANE_VIEWPORT:
 					#drag_to = MathUtil.intersect_plane(origin, dir, drag_handle_start_pos, viewport_camera.global_transform.basis.z)
 
-			
-			if builder.snapping_enabled:
-#				offset = builder.get_snapping_manager().snap_point(offset, SnappingQuery.new(viewport_camera))
-				drag_to = snap_drag_to(drag_handle_start_pos, drag_handle_start_pos, drag_to, viewport_camera)
+			var offset:Vector3 = drag_to - drag_start_pos
 
-			var offset = drag_to - drag_start_pos
+			if builder.snapping_enabled:
+#				drag_to = snap_drag_to(drag_handle_start_pos, drag_handle_start_pos, drag_to, viewport_camera)
+				#print("start drag_to ", drag_to)
+				drag_to = snap_drag_to(drag_handle_start_pos, drag_start_pos, drag_to, viewport_camera)
+				#print("--after snap drag_to ", drag_to)
+				#print("--after move_constraint ", move_constraint)
+				drag_to = constrain_point(move_constraint, drag_to, drag_handle_start_pos, xform_basis, viewport_camera)
+
+				offset = drag_to - drag_handle_start_pos
 
 			#print("offset %s" % offset)
 			

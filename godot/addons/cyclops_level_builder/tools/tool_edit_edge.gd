@@ -199,7 +199,7 @@ func setup_tool():
 	average_normal = average_normal.normalized()
 	#print("setup_tool handles.size() ", handles.size())
 	
-func pick_closest_handle(origin:Vector3, dir:Vector3, viewport_camera:Camera3D, radius:float)->PickHandleResult:
+func pick_closest_handle(pick_origin:Vector3, pick_dir:Vector3, viewport_camera:Camera3D, radius:float)->PickHandleResult:
 	var best_dist:float = INF
 	var best_handle:HandleEdge = null
 	var best_pick_position:Vector3
@@ -207,7 +207,7 @@ func pick_closest_handle(origin:Vector3, dir:Vector3, viewport_camera:Camera3D, 
 	
 	#var pick_origin:Vector3 = viewport_camera.project_ray_origin(position)
 	#var pick_dir:Vector3 = viewport_camera.project_ray_normal(position)
-	var pick_ray_screen_pos:Vector2 = viewport_camera.unproject_position(origin)
+	var pick_ray_screen_pos:Vector2 = viewport_camera.unproject_position(pick_origin)
 
 	#print("pick_closest_handle")
 	for handle:HandleEdge in handles:
@@ -224,7 +224,7 @@ func pick_closest_handle(origin:Vector3, dir:Vector3, viewport_camera:Camera3D, 
 		
 		#
 		#var dist_to_seg_2d_sq = MathUtil.dist_to_segment_squared_2d(position, p0_screen, p1_screen)
-		var point_on_seg:Vector3 = MathUtil.closest_point_on_segment(origin, dir, p0_world, p1_world)
+		var point_on_seg:Vector3 = MathUtil.closest_point_on_segment(pick_origin, pick_dir, p0_world, p1_world)
 		var point_on_screen:Vector2 = viewport_camera.unproject_position(point_on_seg)
 		var dist_to_seg_2d_sq = point_on_screen.distance_squared_to(pick_ray_screen_pos)
 		
@@ -242,9 +242,9 @@ func pick_closest_handle(origin:Vector3, dir:Vector3, viewport_camera:Camera3D, 
 
 #		viewport_camera.global_transform * viewport_camera.projection
 		
-		var offset:Vector3 = point_on_seg - origin
-		var parallel:Vector3 = offset.project(dir)
-		var dist = parallel.dot(dir)
+		var offset:Vector3 = point_on_seg - pick_origin
+		var parallel:Vector3 = offset.project(pick_dir)
+		var dist = parallel.dot(pick_dir)
 		#print("offset ", offset)
 		#print("parallel ", parallel)
 		#print("dist ", dist)
