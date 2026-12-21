@@ -1449,6 +1449,9 @@ func transform(xform:Transform3D, lock_uvs:bool = false):
 					MathUtil.Axis.Z:
 						fv.uv0 += Vector2(-offset.x, -offset.y)
 
+	#Rotating, scaling or mirroring changes the face directions
+	recalculate_normals()
+
 func contains_point(point:Vector3)->bool:
 	for f in faces:
 		var plane:Plane = f.get_plane()
