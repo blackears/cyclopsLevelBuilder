@@ -285,7 +285,7 @@ func _enter_tree():
 	
 	update_activation()
 
-	#Wait until everything is loaded	
+	#Wait until everything is loaded
 	await get_tree().process_frame
 	
 	var global_scene:CyclopsGlobalScene = get_node("/root/CyclopsAutoload")
@@ -304,6 +304,7 @@ func init_view3d_snapping_tools():
 			if child is SnapButtonRef && child.snapping_node:
 				var snap_node:CyclopsSnappingSystem = child.snapping_node
 				snap_node_list.append(snap_node)
+
 
 ## @deprecated - use snapping_enabled, snapping_system properties instead
 func calc_snap_to_grid_util()->SnapToGridUtil:

@@ -923,6 +923,17 @@ data = PackedByteArray("AAAAAAAAAAAAAAAA")
 script = ExtResource("2_n4fcx")
 data = PackedByteArray("AAAAAAAAAAAAAAAA")
 
+[sub_resource type="Resource" id="Resource_l5o3g"]
+script = ExtResource("3_8lw76")
+data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
+data_type = 1
+
+[sub_resource type="Resource" id="Resource_p6g8g"]
+script = ExtResource("4_mip3e")
+data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
+data_type = 6
+stride = 3
+
 [sub_resource type="Resource" id="Resource_oslk5"]
 script = ExtResource("2_n4fcx")
 data = PackedByteArray("AAAAAAAA")
@@ -931,25 +942,15 @@ data = PackedByteArray("AAAAAAAA")
 script = ExtResource("2_n4fcx")
 data = PackedByteArray("AQEBAQEB")
 
-[sub_resource type="Resource" id="Resource_p6g8g"]
+[sub_resource type="Resource" id="Resource_ngwd8"]
 script = ExtResource("4_mip3e")
-data = PackedFloat32Array(-1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0, 0, 0, -1)
-data_type = 6
-stride = 3
-
-[sub_resource type="Resource" id="Resource_l5o3g"]
-script = ExtResource("3_8lw76")
-data = PackedInt32Array(-1, -1, -1, -1, -1, -1)
-data_type = 1
+data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+data_type = 4
+stride = 4
 
 [sub_resource type="Resource" id="Resource_rotku"]
 script = ExtResource("3_8lw76")
 data = PackedInt32Array(0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5)
-data_type = 1
-
-[sub_resource type="Resource" id="Resource_0nmow"]
-script = ExtResource("3_8lw76")
-data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
 data_type = 1
 
 [sub_resource type="Resource" id="Resource_waxbs"]
@@ -962,27 +963,26 @@ stride = 3
 script = ExtResource("2_n4fcx")
 data = PackedByteArray("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
 
-[sub_resource type="Resource" id="Resource_ngwd8"]
-script = ExtResource("4_mip3e")
-data = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
-data_type = 4
-stride = 4
-
 [sub_resource type="Resource" id="Resource_waaqf"]
 script = ExtResource("4_mip3e")
 data = PackedFloat32Array(35.317444, 16.951994, 37.056633, 23.296148, 38.869247, 24.141384, 37.13006, 17.79723, 41.116837, 17.79723, 42.856026, 24.141384, 41.04341, 23.296148, 39.304222, 16.951994, -35.867783, 37.056633, -26.565302, 35.317444, -27.55208, 39.304222, -36.85456, 41.04341, -35.867783, 24.141384, -35.867783, 23.296148, -36.85456, 23.296148, -36.85456, 24.141384, -26.565302, 37.13006, -35.867783, 38.869247, -36.85456, 42.856026, -27.55208, 41.116837, -26.565302, 16.951994, -26.565302, 17.79723, -27.55208, 17.79723, -27.55208, 16.951994)
 data_type = 5
 stride = 2
 
-[sub_resource type="Resource" id="Resource_6ic4x"]
-script = ExtResource("4_mip3e")
-data = PackedFloat32Array(0, 2, 0, 0, 2, 7, 0, 0, 7, 0, 0, 0, 3, 2, 0, 3, 2, 7, 3, 0, 7, 3, 0, 0)
-data_type = 6
-stride = 3
+[sub_resource type="Resource" id="Resource_0nmow"]
+script = ExtResource("3_8lw76")
+data = PackedInt32Array(0, 1, 2, 3, 7, 6, 5, 4, 1, 0, 4, 5, 2, 1, 5, 6, 3, 2, 6, 7, 0, 3, 7, 4)
+data_type = 1
 
 [sub_resource type="Resource" id="Resource_41fb7"]
 script = ExtResource("4_mip3e")
 data = PackedFloat32Array(-0.53966033, 0.8094905, -0.23128301, -0.53966033, 0.8094905, 0.23128301, -0.53966033, -0.8094905, 0.23128301, -0.53966033, -0.8094905, -0.23128301, 0.53966033, 0.8094905, -0.23128301, 0.53966033, 0.8094905, 0.23128301, 0.53966033, -0.8094905, 0.23128301, 0.53966033, -0.8094905, -0.23128301)
+data_type = 6
+stride = 3
+
+[sub_resource type="Resource" id="Resource_6ic4x"]
+script = ExtResource("4_mip3e")
+data = PackedFloat32Array(0, 2, 0, 0, 2, 7, 0, 0, 7, 0, 0, 0, 3, 2, 0, 3, 2, 7, 3, 0, 7, 3, 0, 0)
 data_type = 6
 stride = 3
 
