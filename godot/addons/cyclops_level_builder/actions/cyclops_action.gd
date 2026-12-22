@@ -39,17 +39,36 @@ func invoke(context:CyclopsOperatorContext, event:InputEvent):
 func _execute(event:CyclopsActionEvent):
 	pass
 
+
+func snap_point(plugin:CyclopsLevelBuilder, point:Vector3, viewport_camera:Camera3D = null, exclude_blocks:Array[NodePath] = [])->Vector3:
+	if !plugin.snapping_enabled:
+		return point
 	
+	var snap_query:SnappingQuery = SnappingQuery.new(viewport_camera, exclude_blocks)
+	if plugin.snapping_system:
+		return plugin.snapping_system._snap_point(point, snap_query)
+		
+	return point
+	
+	
+func snap_drag_to(plugin:CyclopsLevelBuilder, point:Vector3, drag_start_pos:Vector3, drag_to_pos:Vector3, viewport_camera:Camera3D = null, exclude_blocks:Array[NodePath] = [])->Vector3:
+	if !plugin.snapping_enabled:
+		return drag_to_pos
+	
+	var snap_query:SnappingQuery = SnappingQuery.new(viewport_camera, exclude_blocks)
+	if plugin.snapping_system:
+		return plugin.snapping_system._snap_drag_to(point, drag_start_pos, drag_to_pos, snap_query)
+	return drag_to_pos
+
+
 func calc_pivot_of_blocks(blocks:Array[CyclopsBlock], plugin:CyclopsLevelBuilder)->Vector3:
-	var snap_to_grid_util:SnapToGridUtil = plugin.calc_snap_to_grid_util()
-	
 	var bounds:AABB = blocks[0].control_mesh.bounds
 	for idx in range(1, blocks.size()):
 		var block:CyclopsBlock = blocks[idx]
 		bounds = bounds.merge(block.control_mesh.bounds)
 	
 	var center:Vector3 = bounds.get_center()
-	center = snap_to_grid_util.snap_point(center)
+	#center = snap_point(plugin, center)
 	
 	return center
 	

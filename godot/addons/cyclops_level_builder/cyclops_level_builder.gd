@@ -304,7 +304,8 @@ func init_view3d_snapping_tools():
 			if child is SnapButtonRef && child.snapping_node:
 				var snap_node:CyclopsSnappingSystem = child.snapping_node
 				snap_node_list.append(snap_node)
-	
+
+## @deprecated - use snapping_enabled, snapping_system properties instead
 func calc_snap_to_grid_util()->SnapToGridUtil:
 	for node in snap_node_list:
 		if node is SnappingSystemGrid:
